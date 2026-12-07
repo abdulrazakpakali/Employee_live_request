@@ -1,0 +1,21 @@
+{
+  "name": "apexworkforce-platform",
+  "version": "1.0.0",
+  "description": "Employee Leave & Workforce Availability Planning Platform with Node.js and Express.js backend",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test server/tests/api.test.js"
+  },
+  "keywords": [
+    "express",
+    "nodejs",
+    "leave-management",
+    "workforce-planning"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

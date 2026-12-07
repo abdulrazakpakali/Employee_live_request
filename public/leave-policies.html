@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Policies &amp; Allowances | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Leave Policies</h1>
+            <div class="page-breadcrumbs">
+              <span>Leave Administration</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Rules &amp; Annual Allowances</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-save-policies"><i data-lucide="save"></i> Save Policy Rules</button>
+        </div>
+
+        <div class="dashboard-main-row">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Leave Calculation &amp; Approval Rules</h2>
+                <div class="card-subtitle">Organization-wide policy controls enforced on the server</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" id="pol-exclude-weekends">
+                <label for="pol-exclude-weekends" class="text-sm font-medium" style="margin:0;">Exclude weekends (Saturday &amp; Sunday) from leave day calculation</label>
+              </div>
+              <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" id="pol-exclude-holidays">
+                <label for="pol-exclude-holidays" class="text-sm font-medium" style="margin:0;">Exclude official company holidays from leave day calculation</label>
+              </div>
+              <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" id="pol-allow-half">
+                <label for="pol-allow-half" class="text-sm font-medium" style="margin:0;">Allow Half-Day (0.5 day) leave applications</label>
+              </div>
+              <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" id="pol-carry-forward">
+                <label for="pol-carry-forward" class="text-sm font-medium" style="margin:0;">Enable year-end leave balance carry forward</label>
+              </div>
+              <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" id="pol-admin-direct">
+                <label for="pol-admin-direct" class="text-sm font-medium" style="margin:0;">Authorize Admin to approve/reject any pending employee or manager request</label>
+              </div>
+
+              <div class="form-row" style="margin-top: 16px;">
+                <div class="form-group">
+                  <label class="form-label" for="pol-sick-doc-days">Medical Document Required After (Sick Days)</label>
+                  <input type="number" id="pol-sick-doc-days" class="form-control" min="1" max="30">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pol-max-consecutive">Max Consecutive Leave Days</label>
+                  <input type="number" id="pol-max-consecutive" class="form-control" min="1" max="180">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Annual Leave Allowances by Type</h2>
+                <div class="card-subtitle">Updating an allowance syncs annual entitlements across employees</div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Leave Type</th>
+                    <th>Code</th>
+                    <th>Annual Days</th>
+                    <th style="text-align: right;">Update</th>
+                  </tr>
+                </thead>
+                <tbody id="policy-allowances-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'leave-policies' })) return;
+      loadPolicies();
+      renderAllowances();
+
+      document.getElementById('btn-save-policies').addEventListener('click', () => {
+        const updated = {
+          excludeWeekends: document.getElementById('pol-exclude-weekends').checked,
+          excludeHolidays: document.getElementById('pol-exclude-holidays').checked,
+          allowHalfDays: document.getElementById('pol-allow-half').checked,
+          carryForwardEnabled: document.getElementById('pol-carry-forward').checked,
+          allowAdminDirectApproval: document.getElementById('pol-admin-direct').checked,
+          requireAttachmentForSickLeaveDays: parseInt(document.getElementById('pol-sick-doc-days').value, 10) || 3,
+          maxConsecutiveLeaveDays: parseInt(document.getElementById('pol-max-consecutive').value, 10) || 30
+        };
+        const res = ApiClient.requestSync('PUT', '/api/policies', updated);
+        if (res.ok) {
+          Storage.refresh();
+          UI.toast('Policies Saved', 'Company leave policies have been updated.', 'success');
+        } else {
+          UI.toast('Error', (res.data && res.data.message) || 'Failed to update policies.', 'danger');
+        }
+      });
+    });
+
+    function loadPolicies() {
+      const p = Storage.get(STORAGE_KEYS.POLICIES, {});
+      document.getElementById('pol-exclude-weekends').checked = p.excludeWeekends !== false;
+      document.getElementById('pol-exclude-holidays').checked = p.excludeHolidays !== false;
+      document.getElementById('pol-allow-half').checked = p.allowHalfDays !== false;
+      document.getElementById('pol-carry-forward').checked = Boolean(p.carryForwardEnabled);
+      document.getElementById('pol-admin-direct').checked = p.allowAdminDirectApproval !== false;
+      document.getElementById('pol-sick-doc-days').value = p.requireAttachmentForSickLeaveDays || 3;
+      document.getElementById('pol-max-consecutive').value = p.maxConsecutiveLeaveDays || 30;
+    }
+
+    function renderAllowances() {
+      const types = Storage.get(STORAGE_KEYS.LEAVE_TYPES, []);
+      document.getElementById('policy-allowances-tbody').innerHTML = types.map(t => `
+        <tr>
+          <td><strong>${t.name}</strong></td>
+          <td><span class="badge badge-neutral font-mono text-xs">${t.code}</span></td>
+          <td>
+            <input type="number" class="form-control lt-allowance-input" data-lt-id="${t.id}" value="${t.allowance}" min="0" max="365" style="width: 90px; padding: 6px 10px;">
+          </td>
+          <td style="text-align: right;">
+            <button class="btn btn-secondary btn-sm btn-save-lt-allowance" data-lt-id="${t.id}">Save</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.btn-save-lt-allowance').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ltId = btn.dataset.ltId;
+          const input = document.querySelector(`.lt-allowance-input[data-lt-id="${ltId}"]`);
+          const allowance = parseInt(input.value, 10) || 0;
+          const updated = Storage.updateItem(STORAGE_KEYS.LEAVE_TYPES, ltId, { allowance });
+          if (updated) {
+            UI.toast('Allowance Updated', `Updated annual allowance to ${allowance} day(s).`, 'success');
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>

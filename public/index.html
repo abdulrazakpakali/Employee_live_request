@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexWorkforce Platform | Employee Leave & Workforce Availability</title>
+  <meta name="description" content="Employee Leave & Workforce Availability Planning Platform - Frontend-only web application.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+</head>
+<body style="background: linear-gradient(135deg, #F3F7FC 0%, #E6EFF8 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;">
+
+  <div style="max-width: 720px; width: 100%; background: #ffffff; border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); border: 1px solid var(--color-border); padding: 40px; text-align: center;">
+    
+    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--color-primary), var(--color-dark-blue)); border-radius: var(--radius-lg); display: inline-flex; align-items: center; justify-content: center; color: #fff; margin-bottom: 20px; box-shadow: 0 8px 16px rgba(52, 125, 187, 0.3);">
+      <i data-lucide="layers" style="width: 32px; height: 32px;"></i>
+    </div>
+
+    <h1 style="font-size: 28px; font-weight: 800; color: var(--color-text); margin-bottom: 8px;">ApexWorkforce Platform</h1>
+    <p style="font-size: 16px; color: var(--color-text-secondary); margin-bottom: 28px; max-width: 540px; margin-left: auto; margin-right: auto;">
+      Employee Leave & Workforce Availability Planning Platform powered by Vanilla HTML5, CSS3, JavaScript, and a Node.js + Express.js REST API backend.
+    </p>
+
+    <!-- Quick Role Launch Cards -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; text-align: left;">
+      
+      <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <span class="badge badge-primary text-xs" style="margin-bottom: 8px;">Employee</span>
+          <div class="font-bold text-sm">Sarah Jenkins</div>
+          <div class="text-xs text-muted">Frontend Engineer</div>
+          <p class="text-xs text-muted" style="margin-top: 8px;">Apply for leaves, track remaining allowance, check calendars.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="quickLogin('Employee')" style="margin-top: 14px; width: 100%;">
+          Launch Employee <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+        </button>
+      </div>
+
+      <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <span class="badge badge-warning text-xs" style="margin-bottom: 8px;">Manager</span>
+          <div class="font-bold text-sm">Michael Chen</div>
+          <div class="text-xs text-muted">Engineering Manager</div>
+          <p class="text-xs text-muted" style="margin-top: 8px;">Approve or reject requests, monitor team availability & shortages.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="quickLogin('Manager')" style="margin-top: 14px; width: 100%; background: var(--color-dark-blue);">
+          Launch Manager <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+        </button>
+      </div>
+
+      <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <span class="badge badge-success text-xs" style="margin-bottom: 8px;">Admin</span>
+          <div class="font-bold text-sm">David Miller</div>
+          <div class="text-xs text-muted">VP of People / HR</div>
+          <p class="text-xs text-muted" style="margin-top: 8px;">Manage employees, leave policies, holidays, schedules, and reports.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="quickLogin('Admin')" style="margin-top: 14px; width: 100%; background: #137754; border-color: #137754;">
+          Launch Admin <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Navigation Shortcuts -->
+    <div style="border-top: 1px solid var(--color-border); padding-top: 20px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+      <a href="leave-dashboard.html" class="btn btn-outline btn-sm">Primary Leave Dashboard</a>
+      <a href="login.html" class="btn btn-secondary btn-sm">Standard Login Screen</a>
+      <a href="workforce-availability.html" class="btn btn-secondary btn-sm">Workforce Availability</a>
+    </div>
+
+    <div style="margin-top: 24px; font-size: 12px; color: var(--color-text-muted);">
+      Full-Stack Application &bull; Node.js + Express.js API &bull; Persistent JSON Datastore
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function quickLogin(role) {
+      const user = Auth.switchRole(role);
+      window.location.href = Auth.getDashboardUrl(user ? user.role : role);
+    }
+  </script>
+</body>
+</html>

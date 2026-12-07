@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Dashboard | ApexWorkforce Platform</title>
+  <meta name="description" content="Manager view for tracking team size, pending approvals, daily availability and upcoming absences.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Manager Dashboard</h1>
+            <div class="page-breadcrumbs">
+              <span>Management</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Team Operations</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <a href="apply-leave.html" class="btn btn-secondary">
+              <i data-lucide="plus"></i> Apply Personal Leave
+            </a>
+            <a href="leave-approvals.html" class="btn btn-primary">
+              <i data-lucide="check-square"></i> Review Pending Approvals
+            </a>
+          </div>
+        </div>
+
+        <!-- 4 Team Metrics Cards -->
+        <div class="stat-summary-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #EBF4FC; color: #1E6091;">
+              <i data-lucide="users"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Team Employees</span>
+              <span class="stat-value" id="mgr-total-team">--</span>
+              <span class="text-xs text-muted">Department staff</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FEF7EA; color: #A76E0E;">
+              <i data-lucide="clock"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Pending Leave Requests</span>
+              <span class="stat-value" id="mgr-pending-reqs" style="color: var(--color-warning);">--</span>
+              <span class="text-xs text-muted">Awaiting decision</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FDF1F2; color: #A62837;">
+              <i data-lucide="user-minus"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Employees on Leave Today</span>
+              <span class="stat-value" id="mgr-on-leave-today" style="color: var(--color-danger);">--</span>
+              <span class="text-xs text-muted">Approved absences</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #E8F7F2; color: #137754;">
+              <i data-lucide="user-check"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Available Employees</span>
+              <span class="stat-value" id="mgr-available-today" style="color: var(--color-success);">--</span>
+              <span class="text-xs text-muted">On duty today</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-main-row">
+          
+          <!-- Upcoming Absences -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Upcoming Team Absences</h2>
+                <div class="card-subtitle">Approved employee leave scheduled for the upcoming weeks</div>
+              </div>
+              <a href="team-calendar.html" class="btn btn-outline btn-sm">Team Calendar</a>
+            </div>
+            <div class="card-body" id="mgr-upcoming-absences">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Quick Navigation / Team Actions -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title text-base">Manager Actions</h3>
+              </div>
+              <div class="card-body" style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="leave-approvals.html" class="btn btn-primary" style="justify-content: flex-start;">
+                  <i data-lucide="check-square"></i> Leave Approvals Queue
+                </a>
+                <a href="workforce-availability.html" class="btn btn-secondary" style="justify-content: flex-start;">
+                  <i data-lucide="users-round"></i> Workforce Availability Tracker
+                </a>
+                <a href="work-schedules.html" class="btn btn-secondary" style="justify-content: flex-start;">
+                  <i data-lucide="clock-8"></i> Work Schedules & Shift Roster
+                </a>
+                <a href="department-availability.html" class="btn btn-secondary" style="justify-content: flex-start;">
+                  <i data-lucide="building-2"></i> Department Staffing Coverage
+                </a>
+                <a href="team-members.html" class="btn btn-secondary" style="justify-content: flex-start;">
+                  <i data-lucide="users"></i> Team Members & Balances
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Team Leave Balances Table -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Assigned Team Leave Balances</h2>
+              <div class="card-subtitle">Remaining vs annual leave allowance across your direct reports</div>
+            </div>
+            <a href="team-members.html" class="btn btn-outline btn-sm">View All Team</a>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Paid Leave (PL)</th>
+                  <th>Sick Leave (SL)</th>
+                  <th>Casual Leave (CL)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="mgr-team-balances-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'manager-dashboard' })) return;
+      Dashboard.initManagerDashboard();
+    });
+  </script>
+</body>
+</html>

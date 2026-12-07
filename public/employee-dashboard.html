@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Overview | ApexWorkforce Platform</title>
+  <meta name="description" content="Personal employee dashboard for leave balances, upcoming absences, and company holidays.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <!-- Header -->
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Employee Overview</h1>
+            <div class="page-breadcrumbs">
+              <span>Dashboard</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Overview</span>
+            </div>
+          </div>
+
+          <div class="page-actions">
+            <a href="apply-leave.html" class="btn btn-primary">
+              <i data-lucide="plus"></i> Apply for Leave
+            </a>
+          </div>
+        </div>
+
+        <!-- 4 Summary Stat Cards -->
+        <div class="stat-summary-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #EBF4FC; color: #1E6091;">
+              <i data-lucide="calendar"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Leave Allowance</span>
+              <span class="stat-value" id="stat-total-allowance">--</span>
+              <span class="text-xs text-muted" style="margin-top: 2px;">Annual allocation</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FEF7EA; color: #A76E0E;">
+              <i data-lucide="check-circle-2"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Leave Used</span>
+              <span class="stat-value" id="stat-leave-used">--</span>
+              <span class="text-xs text-muted" style="margin-top: 2px;">Approved absences</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #E8F7F2; color: #137754;">
+              <i data-lucide="sun"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Remaining Leave</span>
+              <span class="stat-value" id="stat-remaining-leave" style="color: var(--color-success);">--</span>
+              <span class="text-xs text-muted" style="margin-top: 2px;">Available to book</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #F5F3FF; color: #6D28D9;">
+              <i data-lucide="clock"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Pending Requests</span>
+              <span class="stat-value" id="stat-pending-requests" style="color: var(--color-purple);">--</span>
+              <span class="text-xs text-muted" style="margin-top: 2px;">Awaiting manager</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leave Balances by Category -->
+        <div class="leave-balance-grid" id="emp-balance-cards-grid" style="margin-bottom: 24px;"></div>
+
+        <!-- Main Content 2 Columns -->
+        <div class="dashboard-main-row">
+          
+          <!-- Left: Recent Leave Requests -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Leave Requests</h2>
+                <div class="card-subtitle">Your latest leave applications and approval statuses</div>
+              </div>
+              <a href="my-requests.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Leave Type</th>
+                    <th>Date Range</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="emp-recent-requests-tbody">
+                  <!-- Populated by dashboard.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Upcoming Approved Leave & Availability -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <!-- Upcoming Approved Leave -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title text-base">Next Approved Leave</h3>
+                  <div class="card-subtitle">Upcoming scheduled absence</div>
+                </div>
+                <span class="badge badge-success text-xs">Confirmed</span>
+              </div>
+              <div class="card-body" id="emp-upcoming-leave-box">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Upcoming Company Holidays -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title text-base">Upcoming Holidays</h3>
+                  <div class="card-subtitle">Official company non-working days</div>
+                </div>
+                <a href="holidays.html" class="btn btn-outline btn-sm">Full Calendar</a>
+              </div>
+              <div class="card-body" id="emp-upcoming-holidays" style="padding-top: 8px;">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'overview' })) return;
+      Dashboard.initEmployeeDashboard();
+    });
+  </script>
+</body>
+</html>

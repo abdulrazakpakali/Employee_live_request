@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container" style="max-width: 900px; margin: 0 auto; width: 100%;">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Settings</h1>
+            <div class="page-breadcrumbs">
+              <span>Account</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Preferences &amp; System Configuration</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Appearance &amp; Display</h2>
+              <div class="card-subtitle">Personalize theme and interface layout</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <div class="font-semibold text-sm">Interface Theme</div>
+                <div class="text-xs text-muted">Switch between light and dark color themes</div>
+              </div>
+              <button class="btn btn-secondary" id="btn-settings-theme"><i data-lucide="moon"></i> Toggle Light / Dark</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="admin-org-settings-card" style="display: none;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Organization Settings (Admin Only)</h2>
+              <div class="card-subtitle">Global company name, fiscal year, and notification channels</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="org-settings-form">
+              <div class="form-group">
+                <label class="form-label" for="set-company-name">Company Name</label>
+                <input type="text" id="set-company-name" class="form-control">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="set-fiscal-start">Fiscal Year Start</label>
+                  <input type="date" id="set-fiscal-start" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-work-hours">Daily Work Hours</label>
+                  <input type="number" id="set-work-hours" class="form-control" min="4" max="12">
+                </div>
+              </div>
+              <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="set-email-notif">
+                <label for="set-email-notif" class="text-sm" style="margin:0;">Enable Email Notifications for Leave Status Changes</label>
+              </div>
+              <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save Organization Settings</button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'settings' })) return;
+      const user = Auth.getCurrentUser();
+      const settings = Storage.get(STORAGE_KEYS.SETTINGS, {});
+
+      document.getElementById('btn-settings-theme').addEventListener('click', () => UI.toggleTheme());
+
+      if (user.role === 'Admin') {
+        const card = document.getElementById('admin-org-settings-card');
+        card.style.display = 'block';
+        document.getElementById('set-company-name').value = settings.companyName || 'Apex Innovations Corp';
+        document.getElementById('set-fiscal-start').value = settings.fiscalYearStart || '2026-01-01';
+        document.getElementById('set-work-hours').value = settings.dailyWorkHours || 8;
+        document.getElementById('set-email-notif').checked = settings.emailNotifications !== false;
+
+        document.getElementById('org-settings-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const res = ApiClient.requestSync('PUT', '/api/settings', {
+            companyName: document.getElementById('set-company-name').value.trim(),
+            fiscalYearStart: document.getElementById('set-fiscal-start').value,
+            dailyWorkHours: parseInt(document.getElementById('set-work-hours').value, 10) || 8,
+            emailNotifications: document.getElementById('set-email-notif').checked
+          });
+          if (res.ok) {
+            Storage.refresh();
+            UI.toast('Saved', 'Organization settings updated.', 'success');
+          } else {
+            UI.toast('Error', (res.data && res.data.message) || 'Failed to save settings.', 'danger');
+          }
+        });
+      }
+      UI.initIcons();
+    });
+  </script>
+</body>
+</html>

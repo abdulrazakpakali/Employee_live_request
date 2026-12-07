@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Request Details | ApexWorkforce Platform</title>
+  <meta name="description" content="Detailed overview, timeline and status breakdown of a specific employee leave request.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container" style="max-width: 860px; margin: 0 auto; width: 100%;">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title" id="detail-title">Leave Request Details</h1>
+            <div class="page-breadcrumbs">
+              <span>Leave Management</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary" id="detail-breadcrumb">Details</span>
+            </div>
+          </div>
+          <a href="leave-dashboard.html" class="btn btn-secondary">
+            <i data-lucide="arrow-left"></i> Back to Dashboard
+          </a>
+        </div>
+
+        <div class="card" id="detail-card-content">
+          <!-- Dynamically populated -->
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/leave.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'leave-details' })) return;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const reqId = urlParams.get('id') || 'LR-1001';
+      renderDetails(reqId);
+    });
+
+    function renderDetails(reqId) {
+      const req = Storage.getItemById(STORAGE_KEYS.LEAVE_REQUESTS, reqId);
+      const container = document.getElementById('detail-card-content');
+      if (!req) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon"><i data-lucide="alert-circle"></i></div>
+            <div class="empty-state-title">Request Not Found</div>
+            <div class="empty-state-desc">The requested leave record does not exist or was deleted.</div>
+            <a href="leave-dashboard.html" class="btn btn-primary" style="margin-top: 16px;">Return to Leaves</a>
+          </div>
+        `;
+        UI.initIcons();
+        return;
+      }
+
+      document.getElementById('detail-title').textContent = `Request ${req.id}`;
+      document.getElementById('detail-breadcrumb').textContent = req.id;
+
+      const user = Auth.getCurrentUser();
+      const canCancel = req.status === 'Pending' && (user.id === req.employeeId || user.role === 'Admin');
+
+      container.innerHTML = `
+        <div class="card-header">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="user-avatar" style="width: 44px; height: 44px; font-size: 15px;">${req.employeeName.split(' ').map(n=>n[0]).join('')}</div>
+            <div>
+              <h2 class="card-title">${req.employeeName}</h2>
+              <div class="card-subtitle">${req.departmentName || 'Development'} &bull; Applied: ${UI.formatDate(req.appliedDate)}</div>
+            </div>
+          </div>
+          <div>
+            ${UI.renderStatusBadge(req.status)}
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; background: var(--color-surface-hover); padding: 20px; border-radius: var(--radius-md); margin-bottom: 24px;">
+            <div>
+              <span class="text-xs text-muted">Leave Category</span>
+              <div class="font-bold text-base" style="color: var(--color-primary);">${req.leaveTypeName}</div>
+            </div>
+            <div>
+              <span class="text-xs text-muted">Total Working Days</span>
+              <div class="font-bold text-base">${req.days} Day(s) ${req.isHalfDay ? `(${req.halfDayPeriod || 'Half Day'})` : ''}</div>
+            </div>
+            <div>
+              <span class="text-xs text-muted">Starting Date</span>
+              <div class="font-semibold text-sm">${UI.formatDate(req.startDate)}</div>
+            </div>
+            <div>
+              <span class="text-xs text-muted">Ending Date</span>
+              <div class="font-semibold text-sm">${UI.formatDate(req.endDate)}</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <h3 class="font-bold text-sm" style="margin-bottom: 6px;">Application Reason:</h3>
+            <p class="text-sm" style="background: var(--color-bg); padding: 14px; border-radius: var(--radius-md); line-height: 1.6; border: 1px solid var(--color-border);">${req.reason || 'No detailed reason specified.'}</p>
+          </div>
+
+          ${req.attachment ? `
+            <div style="margin-bottom: 24px; padding: 12px 16px; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <div class="font-semibold text-sm"><i data-lucide="paperclip" style="width: 14px; height: 14px; display: inline-block;"></i> ${req.attachment.name}</div>
+                <div class="text-xs text-muted">${req.attachment.size ? Math.round(req.attachment.size / 1024) + ' KB' : 'Attached supporting document'}</div>
+              </div>
+              ${req.attachment.dataUrl ? `<a href="${req.attachment.dataUrl}" download="${req.attachment.name}" class="btn btn-secondary btn-sm">Download</a>` : ''}
+            </div>
+          ` : ''}
+
+          ${req.approvalComment ? `
+            <div style="margin-bottom: 24px; padding: 14px 18px; background: var(--color-success-bg); border-left: 4px solid var(--color-success); border-radius: var(--radius-md);">
+              <h4 class="font-bold text-xs">Manager Approval Comment:</h4>
+              <p class="text-sm" style="margin-top: 4px;">${req.approvalComment}</p>
+            </div>
+          ` : ''}
+
+          ${req.rejectionReason ? `
+            <div style="margin-bottom: 24px; padding: 14px 18px; background: var(--color-danger-bg); border-left: 4px solid var(--color-danger); border-radius: var(--radius-md);">
+              <h4 class="font-bold text-xs" style="color: var(--color-danger-text);">Manager Rejection Justification:</h4>
+              <p class="text-sm" style="color: var(--color-danger-text); margin-top: 4px;">${req.rejectionReason}</p>
+            </div>
+          ` : ''}
+
+          <!-- Timeline -->
+          <div style="margin-top: 24px; border-top: 1px solid var(--color-border); padding-top: 20px;">
+            <h3 class="font-bold text-sm" style="margin-bottom: 14px;">Approval Audit Trail</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px; font-size: var(--font-xs);">
+              ${
+                Array.isArray(req.approvalHistory) && req.approvalHistory.length > 0
+                  ? req.approvalHistory.map(h => `
+                      <div style="display: flex; gap: 10px;">
+                        <i data-lucide="circle-dot" style="color: ${h.action === 'Approved' ? 'var(--color-success)' : h.action === 'Rejected' ? 'var(--color-danger)' : 'var(--color-primary)'}; width: 16px; height: 16px;"></i>
+                        <div>
+                          <strong>${h.action}</strong> by ${h.actorName} (${h.actorRole}) &bull; ${new Date(h.timestamp).toLocaleString()}
+                          ${h.comment ? `<div class="text-muted">${h.comment}</div>` : ''}
+                        </div>
+                      </div>
+                    `).join('')
+                  : `
+                    <div style="display: flex; gap: 10px;">
+                      <i data-lucide="circle-dot" style="color: var(--color-primary); width: 16px; height: 16px;"></i>
+                      <div><strong>Application Submitted</strong> by ${req.employeeName} on ${UI.formatDate(req.appliedDate)}</div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                      <i data-lucide="circle-dot" style="color: ${req.status === 'Approved' ? 'var(--color-success)' : req.status === 'Rejected' ? 'var(--color-danger)' : 'var(--color-warning)'}; width: 16px; height: 16px;"></i>
+                      <div><strong>Current Status: ${req.status}</strong> &bull; Assigned Approver: ${req.approverName || 'Michael Chen'}</div>
+                    </div>
+                  `
+              }
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--color-border);">
+            ${canCancel ? `
+              <button class="btn btn-danger-outline" id="btn-cancel-this-req">
+                <i data-lucide="x-circle"></i> Cancel Leave Application
+              </button>
+            ` : ''}
+            <a href="my-requests.html" class="btn btn-secondary">Back to List</a>
+          </div>
+        </div>
+      `;
+
+      UI.initIcons();
+
+      const cancelBtn = document.getElementById('btn-cancel-this-req');
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          if (confirm(`Cancel leave request ${req.id}?`)) {
+            const res = Leave.cancelRequest(req.id, user.id);
+            if (res.success) {
+              UI.toast('Cancelled', res.message, 'success');
+              renderDetails(req.id);
+            }
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>

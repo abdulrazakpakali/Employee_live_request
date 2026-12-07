@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Members | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Team Members</h1>
+            <div class="page-breadcrumbs">
+              <span>Manager Workspace</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Assigned Direct Reports</span>
+            </div>
+          </div>
+          <a href="leave-approvals.html" class="btn btn-primary"><i data-lucide="check-square"></i> Pending Approvals</a>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="team-search-input" placeholder="Search team members by name, ID, title...">
+            </div>
+            <span class="text-xs text-muted" id="team-count-label">Loading...</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Job Title</th>
+                  <th>Paid Leave Left</th>
+                  <th>Sick Leave Left</th>
+                  <th>Casual Leave Left</th>
+                  <th>Today Status</th>
+                  <th style="text-align: right;">Profile</th>
+                </tr>
+              </thead>
+              <tbody id="team-members-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/leave.js"></script>
+  <script>
+    let teamSearch = '';
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'team-members' })) return;
+      renderTeamMembers();
+      document.getElementById('team-search-input').addEventListener('input', (e) => {
+        teamSearch = e.target.value;
+        renderTeamMembers();
+      });
+    });
+
+    function renderTeamMembers() {
+      const user = Auth.getCurrentUser();
+      const employees = Storage.get(STORAGE_KEYS.EMPLOYEES, []);
+      const requests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+      const today = new Date().toISOString().split('T')[0];
+
+      let team = user.role === 'Admin'
+        ? employees.filter(e => e.id !== user.id)
+        : employees.filter(e => e.managerId === user.id);
+
+      if (teamSearch.trim()) {
+        const q = teamSearch.trim().toLowerCase();
+        team = team.filter(e =>
+          e.name.toLowerCase().includes(q) ||
+          e.id.toLowerCase().includes(q) ||
+          (e.jobTitle && e.jobTitle.toLowerCase().includes(q))
+        );
+      }
+
+      document.getElementById('team-count-label').textContent = `${team.length} Team Member(s)`;
+      const tbody = document.getElementById('team-members-tbody');
+
+      if (team.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding: 36px;">No assigned team members found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = team.map(emp => {
+        const pl = Leave.getBalance(emp.id, 'lt_annual');
+        const sl = Leave.getBalance(emp.id, 'lt_sick');
+        const cl = Leave.getBalance(emp.id, 'lt_casual');
+        const onLeave = requests.some(r => r.employeeId === emp.id && r.status === 'Approved' && today >= r.startDate && today <= r.endDate);
+
+        return `
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="user-avatar" style="width: 32px; height: 32px; font-size: 12px;">${emp.avatar || emp.name.slice(0, 2).toUpperCase()}</div>
+                <div>
+                  <strong class="text-sm">${emp.name}</strong>
+                  <div class="text-xs text-muted">${emp.id} &bull; ${emp.email}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="text-sm">${emp.jobTitle}</span><div class="text-xs text-muted">${emp.departmentName}</div></td>
+            <td><strong>${pl.remaining}</strong> <span class="text-xs text-muted">/ ${pl.total}d</span></td>
+            <td><strong>${sl.remaining}</strong> <span class="text-xs text-muted">/ ${sl.total}d</span></td>
+            <td><strong>${cl.remaining}</strong> <span class="text-xs text-muted">/ ${cl.total}d</span></td>
+            <td>
+              ${onLeave
+                ? '<span class="badge badge-warning"><span class="badge-dot"></span>On Leave Today</span>'
+                : '<span class="badge badge-success"><span class="badge-dot"></span>Available</span>'}
+            </td>
+            <td style="text-align: right;">
+              <a href="employee-profile.html?id=${emp.id}" class="btn btn-secondary btn-sm">
+                <i data-lucide="eye" style="width: 14px; height: 14px;"></i> View
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      UI.initIcons();
+    }
+  </script>
+</body>
+</html>

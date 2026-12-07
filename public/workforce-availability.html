@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workforce Availability | ApexWorkforce Platform</title>
+  <meta name="description" content="Calculate and monitor workforce availability, scheduled shifts, on-leave employees, and staffing shortages.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Workforce Availability</h1>
+            <div class="page-breadcrumbs">
+              <span>Workforce</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Availability Tracker</span>
+            </div>
+          </div>
+
+          <!-- Date Selector & Department Filter Toolbar -->
+          <div class="page-actions">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="avail-target-date" class="text-xs font-semibold text-muted">Date:</label>
+              <input type="date" id="avail-target-date" class="form-control" style="width: 160px; padding: 7px 10px;">
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="avail-dept-select" class="text-xs font-semibold text-muted">Department:</label>
+              <select id="avail-dept-select" class="filter-select">
+                <option value="All">All Departments</option>
+                <!-- Populated by JS -->
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staffing Shortage Alert Banner (Conditional) -->
+        <div id="shortage-banner-container"></div>
+
+        <!-- 5 Availability Metric Cards -->
+        <div class="stat-summary-grid" style="grid-template-columns: repeat(5, 1fr);">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #EBF4FC; color: #1E6091;">
+              <i data-lucide="users"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Staff</span>
+              <span class="stat-value" id="card-total-staff">--</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #F1F5F9; color: #475569;">
+              <i data-lucide="calendar"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Scheduled</span>
+              <span class="stat-value" id="card-scheduled-staff">--</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FEF7EA; color: #A76E0E;">
+              <i data-lucide="user-minus"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">On Leave</span>
+              <span class="stat-value" id="card-on-leave-staff" style="color: var(--color-warning);">--</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #E8F7F2; color: #137754;">
+              <i data-lucide="user-check"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Available</span>
+              <span class="stat-value" id="card-available-staff" style="color: var(--color-success);">--</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FDF1F2; color: #A62837;">
+              <i data-lucide="alert-octagon"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Shortages</span>
+              <span class="stat-value" id="card-shortage-staff" style="color: var(--color-danger);">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts and Staff List Breakdown -->
+        <div class="dashboard-main-row" style="margin-top: 24px;">
+          
+          <!-- Availability by Department Bar Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Department Availability Breakdown</h2>
+                <div class="card-subtitle">Available staff vs Minimum staffing requirements</div>
+              </div>
+            </div>
+            <div class="card-body" style="height: 320px;">
+              <canvas id="availChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Absent Employees on Selected Date -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title text-base">Employees on Leave</h3>
+                <div class="card-subtitle" id="absent-date-label">On date</div>
+              </div>
+            </div>
+            <div class="card-body" id="absent-employees-list" style="max-height: 320px; overflow-y: auto;">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/availability.js"></script>
+  <script>
+    let availChartInstance = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'workforce-availability' })) return;
+
+      // Default date: 2026-10-16
+      const dateInput = document.getElementById('avail-target-date');
+      dateInput.value = '2026-10-16';
+
+      // Populate depts
+      const deptSelect = document.getElementById('avail-dept-select');
+      const departments = Storage.get(STORAGE_KEYS.DEPARTMENTS, []);
+      departments.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        deptSelect.appendChild(opt);
+      });
+
+      dateInput.addEventListener('change', updateView);
+      deptSelect.addEventListener('change', updateView);
+
+      updateView();
+    });
+
+    function updateView() {
+      const targetDate = document.getElementById('avail-target-date').value;
+      const deptId = document.getElementById('avail-dept-select').value;
+      const metrics = Availability.getMetrics(targetDate, deptId);
+
+      // Stat cards
+      document.getElementById('card-total-staff').textContent = metrics.totalEmployees;
+      document.getElementById('card-scheduled-staff').textContent = metrics.scheduledCount;
+      document.getElementById('card-on-leave-staff').textContent = metrics.onLeaveCount;
+      document.getElementById('card-available-staff').textContent = metrics.availableCount;
+      document.getElementById('card-shortage-staff').textContent = metrics.shortages.length;
+
+      // Shortage banner
+      const bannerContainer = document.getElementById('shortage-banner-container');
+      if (metrics.hasShortage) {
+        bannerContainer.innerHTML = `
+          <div class="alert-banner alert-danger">
+            <div class="alert-content">
+              <i data-lucide="alert-triangle" style="width: 22px; height: 22px;"></i>
+              <div>
+                <strong>Staffing Shortage Warning!</strong>
+                <span>The following department(s) are below minimum staffing requirements on ${UI.formatDate(targetDate)}: 
+                <strong>${metrics.shortages.map(s => `${s.department.name} (${s.available}/${s.minRequired} required)`).join(', ')}</strong></span>
+              </div>
+            </div>
+            <a href="department-availability.html" class="btn btn-secondary btn-sm" style="white-space: nowrap;">View Details</a>
+          </div>
+        `;
+      } else {
+        bannerContainer.innerHTML = '';
+      }
+
+      // Absent employees list
+      const absentList = document.getElementById('absent-employees-list');
+      document.getElementById('absent-date-label').textContent = `Absences for ${UI.formatDate(targetDate)}`;
+      if (metrics.onLeaveEmployees.length === 0) {
+        absentList.innerHTML = `<div class="empty-state" style="padding: 24px;"><div class="text-xs text-muted">No employees are on approved leave on this date. Full attendance expected!</div></div>`;
+      } else {
+        absentList.innerHTML = metrics.onLeaveEmployees.map(emp => `
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--color-border-light);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="user-avatar" style="width: 30px; height: 30px; font-size: 11px;">${emp.avatar || 'U'}</div>
+              <div>
+                <strong class="font-semibold text-sm">${emp.name}</strong>
+                <div class="text-xs text-muted">${emp.jobTitle}</div>
+              </div>
+            </div>
+            <span class="badge badge-warning text-xs">On Leave</span>
+          </div>
+        `).join('');
+      }
+
+      // Chart
+      renderChart(metrics.deptBreakdown);
+      UI.initIcons();
+    }
+
+    function renderChart(deptBreakdown) {
+      const canvas = document.getElementById('availChart');
+      if (!canvas || !window.Chart) return;
+
+      const labels = deptBreakdown.map(d => d.department.name.split('&')[0]);
+      const availableData = deptBreakdown.map(d => d.available);
+      const minData = deptBreakdown.map(d => d.minRequired);
+
+      if (availChartInstance) {
+        availChartInstance.destroy();
+      }
+
+      const ctx = canvas.getContext('2d');
+      availChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Available Employees',
+              data: availableData,
+              backgroundColor: '#347DBB',
+              borderRadius: 6
+            },
+            {
+              label: 'Minimum Required Staffing',
+              data: minData,
+              backgroundColor: '#E8A52A',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

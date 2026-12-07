@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications Center | ApexWorkforce Platform</title>
+  <meta name="description" content="Platform notifications, leave status changes, approval alerts, and staffing shortage advisories.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container" style="max-width: 860px; margin: 0 auto; width: 100%;">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Notifications</h1>
+            <div class="page-breadcrumbs">
+              <span>Account</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Notification Center</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-mark-all-read">
+            <i data-lucide="check-check"></i> Mark All as Read
+          </button>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="card" style="margin-bottom: 20px; padding: 12px 20px;">
+          <div class="filter-group">
+            <button class="btn btn-sm btn-secondary active notif-filter-tab" data-filter="all">All Notifications</button>
+            <button class="btn btn-sm btn-secondary notif-filter-tab" data-filter="unread">Unread Only</button>
+          </div>
+        </div>
+
+        <!-- Notification Items List -->
+        <div id="notifications-list">
+          <!-- Dynamically populated by notifications.js -->
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/notifications.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'notifications' })) return;
+      NotificationsCenter.init();
+    });
+  </script>
+</body>
+</html>

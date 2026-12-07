@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Calendar | ApexWorkforce Platform</title>
+  <meta name="description" content="Collaborative team availability calendar showing member leaves, holidays, and staffing warnings.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Team Calendar</h1>
+            <div class="page-breadcrumbs">
+              <span>Workforce</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Team Availability Roster</span>
+            </div>
+          </div>
+
+          <div class="page-actions">
+            <div class="btn-group" style="display: flex; gap: 4px;">
+              <button class="btn btn-secondary btn-sm" id="cal-prev-btn"><i data-lucide="chevron-left"></i></button>
+              <button class="btn btn-secondary btn-sm" id="cal-today-btn">Today</button>
+              <button class="btn btn-secondary btn-sm" id="cal-next-btn"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend and Month Header -->
+        <div class="card" style="margin-bottom: 20px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <i data-lucide="calendar-range" style="color: var(--color-primary);"></i>
+            <h2 id="calendar-month-year" style="font-size: 18px; font-weight: 700; color: var(--color-text);">October 2026</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; font-size: var(--font-xs); flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="badge badge-approved" style="padding: 2px 8px;"><span class="badge-dot"></span> Team Leave</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="badge" style="background: #FEE2E2; color: #991B1B; padding: 2px 8px;">
+                <i data-lucide="party-popper" style="width: 11px; height: 11px; display: inline-block;"></i> Public Holiday
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Monthly Team Grid -->
+        <div class="calendar-card" id="team-calendar-grid">
+          <!-- Populated by calendar.js -->
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/calendar.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'team-calendar' })) return;
+      Calendar.init({
+        containerId: 'team-calendar-grid',
+        monthYearId: 'calendar-month-year',
+        mode: 'team'
+      });
+    });
+  </script>
+</body>
+</html>

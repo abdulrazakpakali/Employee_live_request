@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Directory | ApexWorkforce Platform</title>
+  <meta name="description" content="Manage employee profiles, roles, department assignments, and account status.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Employee Directory</h1>
+            <div class="page-breadcrumbs">
+              <span>Administration</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Employees</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <a href="employee-form.html" class="btn btn-primary">
+              <i data-lucide="user-plus"></i> Add New Employee
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <!-- Filters Toolbar -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="employee-search-input" placeholder="Search by name, ID, title...">
+            </div>
+
+            <div class="filter-group">
+              <select class="filter-select" id="employee-dept-filter">
+                <option value="All">All Departments</option>
+                <option value="dept_dev">Development & Engineering</option>
+                <option value="dept_hr">Human Resources</option>
+                <option value="dept_mkt">Marketing & Sales</option>
+                <option value="dept_des">Product & Design</option>
+              </select>
+
+              <select class="filter-select" id="employee-role-filter">
+                <option value="All">All Roles</option>
+                <option value="Employee">Employee</option>
+                <option value="Manager">Manager</option>
+                <option value="Admin">Admin</option>
+              </select>
+
+              <span class="text-xs text-muted" id="employee-count-label">Loading...</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Employee Name & Email</th>
+                  <th>Department</th>
+                  <th>Job Title</th>
+                  <th>System Role</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employees-tbody">
+                <!-- Dynamically populated by employees.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/employees.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'employees' })) return;
+      EmployeeManager.initList();
+    });
+  </script>
+</body>
+</html>

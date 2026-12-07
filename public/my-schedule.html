@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Work Schedule | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">My Work Schedule</h1>
+            <div class="page-breadcrumbs">
+              <span>Leave &amp; Time Off</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">My Work Schedule</span>
+            </div>
+          </div>
+          <a href="apply-leave.html" class="btn btn-primary"><i data-lucide="plus"></i> Apply for Leave</a>
+        </div>
+
+        <div class="dashboard-main-row">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Assigned Shift &amp; Working Days</h2>
+                <div class="card-subtitle">Your active weekly work schedule and rest days</div>
+              </div>
+              <span class="badge badge-success">Active Schedule</span>
+            </div>
+            <div class="card-body" id="my-schedule-card"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Company Holidays (2026)</h2>
+                <div class="card-subtitle">Non-working public and company holidays excluded from leave counts</div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Holiday</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                  </tr>
+                </thead>
+                <tbody id="my-schedule-holidays-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'my-schedule' })) return;
+      const user = Auth.getCurrentUser();
+      const schedules = Storage.get(STORAGE_KEYS.SCHEDULES, []);
+      const sch = schedules.find(s => s.employeeId === user.id) || {
+        id: `SCH-${user.id}`,
+        shift: 'Morning (09:00 - 17:30)',
+        workingDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        restDays: ['Saturday', 'Sunday'],
+        hoursPerWeek: 40
+      };
+
+      document.getElementById('my-schedule-card').innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+          <div style="background: var(--color-bg); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+            <span class="text-xs text-muted">Schedule ID</span>
+            <div class="font-bold font-mono text-sm" style="margin-top: 4px;">${sch.id}</div>
+          </div>
+          <div style="background: var(--color-bg); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+            <span class="text-xs text-muted">Weekly Hours</span>
+            <div class="font-bold text-sm" style="margin-top: 4px;">${sch.hoursPerWeek || 40} Hours / Week</div>
+          </div>
+          <div style="grid-column: 1 / -1; background: var(--color-primary-light); padding: 14px; border-radius: var(--radius-md);">
+            <span class="text-xs text-muted">Assigned Shift</span>
+            <div class="font-bold text-base" style="color: var(--color-primary); margin-top: 4px;">${sch.shift}</div>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <span class="text-xs text-muted font-semibold">Working Days:</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+              ${(sch.workingDays || []).map(d => `<span class="badge badge-success">${d}</span>`).join('')}
+              ${(sch.restDays || []).map(d => `<span class="badge badge-neutral">${d} (Rest)</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const holidays = (Storage.get(STORAGE_KEYS.HOLIDAYS, []) || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('my-schedule-holidays-tbody').innerHTML = holidays.map(h => `
+        <tr>
+          <td><strong>${h.name}</strong></td>
+          <td>${UI.formatDate(h.date)}</td>
+          <td><span class="badge ${h.type === 'Public' ? 'badge-primary' : 'badge-neutral'}">${h.type}</span></td>
+        </tr>
+      `).join('');
+      UI.initIcons();
+    });
+  </script>
+</body>
+</html>

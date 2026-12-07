@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave History Archive | ApexWorkforce Platform</title>
+  <meta name="description" content="Complete historical archive of all leave requests with advanced filtering and CSV export.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Leave History Archive</h1>
+            <div class="page-breadcrumbs">
+              <span>Leave Management</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Leave History</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary" id="btn-export-csv">
+            <i data-lucide="download"></i> Export History CSV
+          </button>
+        </div>
+
+        <div class="card">
+          <!-- Toolbar with Multi-Filters -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="hist-search-input" placeholder="Search by reason, type, ID...">
+            </div>
+
+            <div class="filter-group">
+              <select class="filter-select" id="hist-year-select">
+                <option value="All">All Years</option>
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+              </select>
+
+              <select class="filter-select" id="hist-type-select">
+                <option value="All">All Categories</option>
+                <option value="lt_annual">Annual Leave</option>
+                <option value="lt_sick">Sick Leave</option>
+                <option value="lt_paternity">Paternity Leave</option>
+                <option value="lt_casual">Casual Leave</option>
+                <option value="lt_unpaid">Unpaid Leave</option>
+              </select>
+
+              <select class="filter-select" id="hist-status-select">
+                <option value="All">All Statuses</option>
+                <option value="Approved">Approved</option>
+                <option value="Pending">Pending</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Leave Type</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Working Days</th>
+                  <th>Applied On</th>
+                  <th>Approver Notes / Reason</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="history-page-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-wrapper">
+            <div class="pagination-info" id="hist-page-info">Showing entries</div>
+            <div class="pagination-buttons" id="hist-page-btns"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/leave.js"></script>
+  <script>
+    let page = 1;
+    const pageSize = 6;
+    let filters = { search: '', year: '2026', type: 'All', status: 'All' };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'leave-history' })) return;
+
+      // Check query params if arrived from search
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('q')) {
+        filters.search = urlParams.get('q');
+        document.getElementById('hist-search-input').value = filters.search;
+      }
+
+      renderHistory();
+      setupEvents();
+    });
+
+    function renderHistory() {
+      const user = Auth.getCurrentUser();
+      const allRequests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+      let filtered = user.role === 'Employee'
+        ? allRequests.filter(r => r.employeeId === user.id)
+        : allRequests;
+
+      if (filters.search.trim()) {
+        const q = filters.search.toLowerCase();
+        filtered = filtered.filter(r => 
+          r.id.toLowerCase().includes(q) ||
+          r.employeeName.toLowerCase().includes(q) ||
+          r.leaveTypeName.toLowerCase().includes(q) ||
+          (r.reason && r.reason.toLowerCase().includes(q))
+        );
+      }
+      if (filters.year !== 'All') {
+        filtered = filtered.filter(r => r.startDate.startsWith(filters.year));
+      }
+      if (filters.type !== 'All') {
+        filtered = filtered.filter(r => r.leaveTypeId === filters.type);
+      }
+      if (filters.status !== 'All') {
+        filtered = filtered.filter(r => r.status.toLowerCase() === filters.status.toLowerCase());
+      }
+
+      const total = filtered.length;
+      const totalPages = Math.ceil(total / pageSize) || 1;
+      if (page > totalPages) page = 1;
+
+      const start = (page - 1) * pageSize;
+      const end = Math.min(start + pageSize, total);
+      const items = filtered.slice(start, end);
+
+      document.getElementById('hist-page-info').textContent = total === 0 ? 'Showing 0 entries' : `Showing ${start + 1} to ${end} of ${total} entries`;
+
+      // Render pagination
+      let btnsHtml = `<button class="page-btn" id="prev-btn" ${page === 1 ? 'disabled' : ''}><i data-lucide="chevron-left" style="width: 14px; height: 14px;"></i></button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        btnsHtml += `<button class="page-btn ${i === page ? 'active' : ''}" data-p="${i}">${i}</button>`;
+      }
+      btnsHtml += `<button class="page-btn" id="next-btn" ${page === totalPages ? 'disabled' : ''}><i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i></button>`;
+      const btnsContainer = document.getElementById('hist-page-btns');
+      btnsContainer.innerHTML = btnsHtml;
+
+      btnsContainer.querySelectorAll('[data-p]').forEach(b => {
+        b.addEventListener('click', (e) => {
+          page = parseInt(e.target.dataset.p);
+          renderHistory();
+        });
+      });
+      const prevB = document.getElementById('prev-btn');
+      const nextB = document.getElementById('next-btn');
+      if (prevB) prevB.addEventListener('click', () => { if (page > 1) { page--; renderHistory(); } });
+      if (nextB) nextB.addEventListener('click', () => { if (page < totalPages) { page++; renderHistory(); } });
+
+      const tbody = document.getElementById('history-page-tbody');
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 48px 16px;">
+              <div class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="search-x"></i></div>
+                <div class="empty-state-title">No matching records</div>
+                <div class="empty-state-desc">Try clearing search filters.</div>
+              </div>
+            </td>
+          </tr>
+        `;
+        UI.initIcons();
+        return;
+      }
+
+      tbody.innerHTML = items.map(r => `
+        <tr>
+          <td><strong class="font-mono text-xs">${r.id}</strong></td>
+          <td>
+            <strong class="font-semibold text-sm">${r.leaveTypeName}</strong>
+            ${user.role !== 'Employee' ? `<div class="text-xs text-muted">${r.employeeName} (${r.departmentName || ''})</div>` : ''}
+          </td>
+          <td>${UI.formatDate(r.startDate)}</td>
+          <td>${UI.formatDate(r.endDate)}</td>
+          <td>${r.days} Days</td>
+          <td><span class="text-xs text-muted">${UI.formatDate(r.appliedDate)}</span></td>
+          <td>
+            <span class="text-xs text-muted">${r.rejectionReason ? `Rejected: ${r.rejectionReason}` : (r.approvalComment ? `Note: ${r.approvalComment}` : (r.reason || 'Personal'))}</span>
+          </td>
+          <td>${UI.renderStatusBadge(r.status)}</td>
+          <td style="text-align: right;">
+            <a href="leave-details.html?id=${r.id}" class="btn btn-secondary btn-sm" title="View Details">
+              <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+            </a>
+          </td>
+        </tr>
+      `).join('');
+
+      UI.initIcons();
+    }
+
+    function setupEvents() {
+      document.getElementById('hist-search-input').addEventListener('input', (e) => {
+        filters.search = e.target.value;
+        page = 1;
+        renderHistory();
+      });
+      document.getElementById('hist-year-select').addEventListener('change', (e) => {
+        filters.year = e.target.value;
+        page = 1;
+        renderHistory();
+      });
+      document.getElementById('hist-type-select').addEventListener('change', (e) => {
+        filters.type = e.target.value;
+        page = 1;
+        renderHistory();
+      });
+      document.getElementById('hist-status-select').addEventListener('change', (e) => {
+        filters.status = e.target.value;
+        page = 1;
+        renderHistory();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const user = Auth.getCurrentUser();
+        const allRequests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+        const userRequests = allRequests.filter(r => r.employeeId === user.id);
+        const rows = userRequests.map(r => ({
+          'ID': r.id,
+          'Type': r.leaveTypeName,
+          'Start': r.startDate,
+          'End': r.endDate,
+          'Days': r.days,
+          'Status': r.status,
+          'Reason': r.reason || '',
+          'Applied': r.appliedDate
+        }));
+        UI.exportToCSV(`Leave_History_${user.name.replace(/\s+/g, '_')}.csv`, rows);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Calendar | ApexWorkforce Platform</title>
+  <meta name="description" content="Interactive monthly leave calendar displaying approved leaves, pending requests, and company holidays.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Leave Calendar</h1>
+            <div class="page-breadcrumbs">
+              <span>Leave Management</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Personal Calendar</span>
+            </div>
+          </div>
+
+          <!-- Calendar Controls -->
+          <div class="page-actions">
+            <div class="btn-group" style="display: flex; gap: 4px;">
+              <button class="btn btn-secondary btn-sm" id="cal-prev-btn" title="Previous Month">
+                <i data-lucide="chevron-left"></i>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="cal-today-btn">Today</button>
+              <button class="btn btn-secondary btn-sm" id="cal-next-btn" title="Next Month">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+            <a href="apply-leave.html" class="btn btn-primary">
+              <i data-lucide="plus"></i> Apply for Leave
+            </a>
+          </div>
+        </div>
+
+        <!-- Legend Banner -->
+        <div class="card" style="margin-bottom: 20px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <i data-lucide="calendar" style="color: var(--color-primary);"></i>
+            <h2 id="calendar-month-year" style="font-size: 18px; font-weight: 700; color: var(--color-text);">October 2026</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; font-size: var(--font-xs); flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="badge badge-approved" style="padding: 2px 8px;"><span class="badge-dot"></span> Approved Leave</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="badge badge-pending" style="padding: 2px 8px;"><span class="badge-dot"></span> Pending Request</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="badge" style="background: #FEE2E2; color: #991B1B; padding: 2px 8px;">
+                <i data-lucide="party-popper" style="width: 11px; height: 11px; display: inline-block;"></i> Company Holiday
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Calendar Grid -->
+        <div class="calendar-card" id="calendar-grid">
+          <!-- Rendered by calendar.js -->
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/calendar.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'leave-calendar' })) return;
+      Calendar.init({
+        containerId: 'calendar-grid',
+        monthYearId: 'calendar-month-year',
+        mode: 'personal'
+      });
+    });
+  </script>
+</body>
+</html>

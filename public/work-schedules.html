@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work Schedules & Shifts | ApexWorkforce Platform</title>
+  <meta name="description" content="Manage employee work shift assignments, morning, afternoon, night rotas, and rest days.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Work Schedules & Shifts</h1>
+            <div class="page-breadcrumbs">
+              <span>Workforce</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Work Schedules</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="filter-group">
+              <button class="btn btn-sm btn-secondary active shift-filter-btn" data-shift="All">All Shifts</button>
+              <button class="btn btn-sm btn-secondary shift-filter-btn" data-shift="Morning">Morning Shift</button>
+              <button class="btn btn-sm btn-secondary shift-filter-btn" data-shift="Afternoon">Afternoon Shift</button>
+              <button class="btn btn-sm btn-secondary shift-filter-btn" data-shift="Night">Night Shift</button>
+            </div>
+            <div class="text-xs text-muted">Click 'Edit' on any employee to reassign work schedules</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Schedule ID</th>
+                  <th>Employee</th>
+                  <th>Assigned Shift</th>
+                  <th>Working Days</th>
+                  <th>Weekly Rest Days</th>
+                  <th>Weekly Hours</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="schedules-tbody">
+                <!-- Dynamically populated by schedules.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Schedule Modal -->
+  <div class="modal-backdrop" id="schedule-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="font-bold text-base">Reassign Shift Schedule</h3>
+        <button class="btn-icon" data-close-modal><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-sch-id">
+        <div style="margin-bottom: 16px;">
+          <span class="text-xs text-muted">Employee:</span>
+          <div class="font-bold text-base" id="edit-sch-emp-name">Employee Name</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-sch-shift-select">Assigned Shift Roster <span class="required">*</span></label>
+          <select id="edit-sch-shift-select" class="form-control">
+            <option value="Morning (09:00 - 17:30)">Morning Shift (09:00 - 17:30)</option>
+            <option value="Afternoon (13:00 - 21:30)">Afternoon Shift (13:00 - 21:30)</option>
+            <option value="Night Shift (21:00 - 05:30)">Night Shift (21:00 - 05:30)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-sch-hours-input">Hours Per Week</label>
+          <input type="number" id="edit-sch-hours-input" class="form-control" value="40" min="20" max="60">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="btn-save-schedule">Save Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/schedules.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'work-schedules' })) return;
+      ScheduleManager.init();
+    });
+  </script>
+</body>
+</html>

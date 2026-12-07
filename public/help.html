@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Centre | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Help Centre</h1>
+            <div class="page-breadcrumbs">
+              <span>Account</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Guides &amp; Leave Workflow</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-main-row">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Leave Approval Workflow</h2>
+                <div class="card-subtitle">How requests move from submission to approval and balance updates</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <ol style="padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--color-text-secondary);">
+                <li><strong>Apply for Leave:</strong> Choose leave type, dates, reason, and upload supporting documents when required.</li>
+                <li><strong>Pending Review:</strong> Request enters <em>Pending</em> status and notifies your assigned Manager (or Admin if a Manager applies).</li>
+                <li><strong>Manager / Admin Decision:</strong> Your approver checks team availability and approves (with optional comment) or rejects (with mandatory reason).</li>
+                <li><strong>Balance &amp; Calendar Sync:</strong> Leave balances are deducted and the Team Calendar updates automatically only after approval.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Role-Based Access Summary</h2>
+                <div class="card-subtitle">Permissions assigned to your current account</div>
+              </div>
+              <span class="badge badge-primary" id="help-role-badge">Role</span>
+            </div>
+            <div class="card-body" id="help-role-details"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'help' })) return;
+      const user = Auth.getCurrentUser();
+      document.getElementById('help-role-badge').textContent = user.role;
+
+      const descriptions = {
+        Employee: 'You can view personal leave balances, submit leave applications with supporting documents, cancel pending requests, view your work schedule, and check approved leaves on the Team Calendar.',
+        Manager: 'You can manage your assigned team members, review and approve/reject their leave requests with comments, monitor department staffing availability, manage team schedules, and submit personal leave requests to an Admin.',
+        Admin: 'You have full organizational control: manage employees, managers, departments, leave types, company holidays, leave policies, company-wide approvals, analytics reports, and audit logs.'
+      };
+      document.getElementById('help-role-details').innerHTML = `<p class="text-sm" style="line-height: 1.6;">${descriptions[user.role] || ''}</p>`;
+      UI.initIcons();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">My Profile</h1>
+            <div class="page-breadcrumbs">
+              <span>Account</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Personal Information</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 20px;">
+              <div class="user-avatar" id="my-prof-avatar" style="width: 72px; height: 72px; font-size: 24px;">U</div>
+              <div>
+                <h2 style="font-size: 22px; font-weight: 800;" id="my-prof-name">Name</h2>
+                <div class="text-sm text-muted" id="my-prof-title">Job Title &bull; Department</div>
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                  <span class="badge badge-primary text-xs" id="my-prof-role">Role</span>
+                  <span class="badge badge-success text-xs" id="my-prof-status">Active</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-sm" style="display: flex; flex-direction: column; gap: 6px;">
+              <div><span class="text-muted">Employee ID:</span> <strong class="font-mono" id="my-prof-id">--</strong></div>
+              <div><span class="text-muted">Email:</span> <strong id="my-prof-email">--</strong></div>
+              <div><span class="text-muted">Reporting Manager:</span> <strong id="my-prof-manager">--</strong></div>
+              <div><span class="text-muted">Joining Date:</span> <strong id="my-prof-joined">--</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-main-row">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title text-base">Contact Information</h3>
+                <div class="card-subtitle">Update your personal phone number</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="my-profile-form">
+                <div class="form-group">
+                  <label class="form-label" for="my-prof-phone">Phone Number</label>
+                  <input type="text" id="my-prof-phone" class="form-control" placeholder="+1 (555) 000-0000">
+                </div>
+                <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Update Phone</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title text-base">My Work Schedule</h3>
+                <div class="card-subtitle">Assigned shift and weekly hours</div>
+              </div>
+            </div>
+            <div class="card-body" id="my-prof-schedule"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'profile' })) return;
+      const user = Auth.getCurrentUser();
+
+      document.getElementById('my-prof-avatar').textContent = user.avatar || user.name.slice(0, 2).toUpperCase();
+      document.getElementById('my-prof-name').textContent = user.name;
+      document.getElementById('my-prof-title').textContent = `${user.jobTitle || ''} • ${user.departmentName || ''}`;
+      document.getElementById('my-prof-role').textContent = user.role;
+      document.getElementById('my-prof-status').textContent = user.status || 'Active';
+      document.getElementById('my-prof-id').textContent = user.id;
+      document.getElementById('my-prof-email').textContent = user.email;
+      document.getElementById('my-prof-manager').textContent = user.managerName || 'Executive Level';
+      document.getElementById('my-prof-joined').textContent = UI.formatDate(user.joiningDate);
+      document.getElementById('my-prof-phone').value = user.phone || '';
+
+      const schedules = Storage.get(STORAGE_KEYS.SCHEDULES, []);
+      const sch = schedules.find(s => s.employeeId === user.id) || { shift: 'Morning (09:00 - 17:30)', workingDays: ['Mon-Fri'], hoursPerWeek: 40 };
+      document.getElementById('my-prof-schedule').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div><span class="text-xs text-muted">Shift:</span> <div class="font-bold text-sm">${sch.shift}</div></div>
+          <div><span class="text-xs text-muted">Working Days:</span> <div class="text-sm">${(sch.workingDays || []).join(', ')}</div></div>
+          <div><span class="text-xs text-muted">Hours Per Week:</span> <div class="text-sm">${sch.hoursPerWeek || 40} hrs</div></div>
+        </div>
+      `;
+
+      document.getElementById('my-profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const phone = document.getElementById('my-prof-phone').value.trim();
+        const res = ApiClient.requestSync('PUT', '/api/auth/profile', { phone });
+        if (res.ok && res.data && res.data.user) {
+          Auth.setCurrentUser(res.data.user);
+          Storage.refresh();
+          UI.toast('Profile Updated', 'Your contact number has been saved.', 'success');
+        } else {
+          UI.toast('Error', (res.data && res.data.message) || 'Could not update profile.', 'danger');
+        }
+      });
+      UI.initIcons();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | ApexWorkforce Platform</title>
+  <meta name="description" content="Company-wide administration overview, departmental health, leave trends and staffing metrics.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Admin Dashboard</h1>
+            <div class="page-breadcrumbs">
+              <span>Administration</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Executive Summary</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <a href="employees.html" class="btn btn-secondary">
+              <i data-lucide="users"></i> Manage Employees
+            </a>
+            <a href="managers.html" class="btn btn-secondary">
+              <i data-lucide="user-cog"></i> Manage Managers
+            </a>
+            <a href="leave-approvals.html" class="btn btn-primary">
+              <i data-lucide="check-square"></i> Review Approvals
+            </a>
+          </div>
+        </div>
+
+        <!-- Admin Stats Summary Grid -->
+        <div class="stat-summary-grid" style="grid-template-columns: repeat(6, 1fr);">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #EBF4FC; color: #1E6091;">
+              <i data-lucide="users"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Staff</span>
+              <span class="stat-value" id="admin-total-emp">--</span>
+              <span class="text-xs text-muted">Across company</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FFF7ED; color: #C2410C;">
+              <i data-lucide="user-cog"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Managers</span>
+              <span class="stat-value" id="admin-total-mgr">--</span>
+              <span class="text-xs text-muted">Team leads</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #F5F3FF; color: #6D28D9;">
+              <i data-lucide="network"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Departments</span>
+              <span class="stat-value" id="admin-total-dept">--</span>
+              <span class="text-xs text-muted">Active units</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FEF7EA; color: #A76E0E;">
+              <i data-lucide="clock"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Pending Leaves</span>
+              <span class="stat-value" id="admin-pending-reqs" style="color: var(--color-warning);">--</span>
+              <span class="text-xs text-muted">In review</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FDF1F2; color: #A62837;">
+              <i data-lucide="user-minus"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">On Leave Today</span>
+              <span class="stat-value" id="admin-on-leave-today" style="color: var(--color-danger);">--</span>
+              <span class="text-xs text-muted">Approved</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #E8F7F2; color: #137754;">
+              <i data-lucide="user-check"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Available Today</span>
+              <span class="stat-value" id="admin-available-today" style="color: var(--color-success);">--</span>
+              <span class="text-xs text-muted">At work</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Staffing Health Table -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Department Coverage Status Today</h2>
+              <div class="card-subtitle">Live health check against minimum required staffing limits</div>
+            </div>
+            <a href="department-availability.html" class="btn btn-outline btn-sm">Full Department Matrix</a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Department</th>
+                  <th>Headcount</th>
+                  <th>Scheduled</th>
+                  <th>On Leave</th>
+                  <th>Available</th>
+                  <th>Min Required</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-dept-health-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2 Chart Row -->
+        <div class="dashboard-main-row" style="margin-top: 24px;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title text-base">Monthly Leave Utilization (2026)</h3>
+            </div>
+            <div class="card-body" style="height: 280px;">
+              <canvas id="adminMonthlyChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title text-base">Leave Distribution by Type</h3>
+            </div>
+            <div class="card-body" style="height: 280px;">
+              <canvas id="adminTypeChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Audit Logs -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Recent System Audit Logs</h2>
+              <div class="card-subtitle">Latest administrative, approval, and policy actions</div>
+            </div>
+            <a href="audit-logs.html" class="btn btn-outline btn-sm">View All Logs</a>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Actor</th>
+                  <th>Details</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="admin-audit-preview-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/availability.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'admin-dashboard' })) return;
+      Dashboard.initAdminDashboard();
+      initAdminCharts();
+    });
+
+    function initAdminCharts() {
+      // Monthly chart
+      const mCanvas = document.getElementById('adminMonthlyChart');
+      if (mCanvas && window.Chart) {
+        const requests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const data = new Array(12).fill(0);
+        requests.forEach(r => {
+          if (r.status === 'Approved' && r.startDate.startsWith('2026')) {
+            const m = parseInt(r.startDate.split('-')[1]) - 1;
+            data[m] += r.days;
+          }
+        });
+        new Chart(mCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: months,
+            datasets: [{ label: 'Leave Days', data: data, backgroundColor: '#347DBB', borderRadius: 4 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+
+      // Type chart
+      const tCanvas = document.getElementById('adminTypeChart');
+      if (tCanvas && window.Chart) {
+        const leaveTypes = Storage.get(STORAGE_KEYS.LEAVE_TYPES, []);
+        const requests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+        const labels = leaveTypes.map(t => t.name);
+        const data = leaveTypes.map(t => {
+          return requests.filter(r => r.leaveTypeId === t.id && r.status === 'Approved').reduce((s, r) => s + r.days, 0);
+        });
+        new Chart(tCanvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: labels,
+            datasets: [{ data: data, backgroundColor: ['#347DBB', '#E8A52A', '#8B5CF6', '#20A779', '#64748B'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+        });
+      }
+    }
+  </script>
+</body>
+</html>

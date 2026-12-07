@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Types Configuration | ApexWorkforce Platform</title>
+  <meta name="description" content="Configure leave categories, annual allowances, paid/unpaid status, and policy descriptions.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Leave Types Configuration</h1>
+            <div class="page-breadcrumbs">
+              <span>Administration</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Leave Policies</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-add-leave-type">
+            <i data-lucide="plus"></i> Add Leave Type
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Configured Leave Categories</h2>
+              <div class="card-subtitle">Annual allowances are allocated to employees during yearly entitlement cycles</div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Category Name</th>
+                  <th>Code</th>
+                  <th>Annual Allowance</th>
+                  <th>Compensation</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="leave-types-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="leave-type-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="font-bold text-base" id="lt-modal-title">Edit Leave Category</h3>
+        <button class="btn-icon" data-close-modal><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="lt-id-input">
+        
+        <div class="form-group">
+          <label class="form-label" for="lt-name-input">Leave Name <span class="required">*</span></label>
+          <input type="text" id="lt-name-input" class="form-control" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="lt-code-input">Category Code</label>
+            <input type="text" id="lt-code-input" class="form-control" placeholder="e.g. AL">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="lt-allowance-input">Annual Allowance (Days) <span class="required">*</span></label>
+            <input type="number" id="lt-allowance-input" class="form-control" min="0" max="90" required>
+            <div class="form-hint">Set to 0 for unmetered / unpaid leave</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Payment Compensation</label>
+          <div class="radio-options-grid">
+            <label class="radio-card selected" id="opt-paid">
+              <input type="radio" name="is_paid" value="true" checked>
+              <strong class="text-sm">Paid Leave</strong>
+            </label>
+            <label class="radio-card" id="opt-unpaid">
+              <input type="radio" name="is_paid" value="false">
+              <strong class="text-sm">Unpaid Leave</strong>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="lt-desc-input">Policy Description</label>
+          <textarea id="lt-desc-input" class="form-control" placeholder="Entitlement terms, conditions, and eligibility guidelines..."></textarea>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+          <input type="checkbox" id="lt-req-doc-checkbox">
+          <label for="lt-req-doc-checkbox" class="text-sm font-medium" style="margin: 0; cursor: pointer;">Supporting document recommended/required</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="btn-save-leave-type">Save Leave Type</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'leave-types' })) return;
+      renderLeaveTypes();
+      setupEvents();
+    });
+
+    function renderLeaveTypes() {
+      const types = Storage.get(STORAGE_KEYS.LEAVE_TYPES, []);
+      const tbody = document.getElementById('leave-types-tbody');
+
+      tbody.innerHTML = types.map(t => {
+        const isActive = t.isActive !== false;
+        return `
+        <tr>
+          <td>
+            <strong class="font-bold text-sm" style="color: var(--color-text);">${t.name}</strong>
+          </td>
+          <td><span class="badge badge-neutral font-mono text-xs">${t.code || 'LT'}</span></td>
+          <td>
+            <strong class="font-bold text-base" style="color: var(--color-primary);">${t.allowance > 0 ? `${t.allowance} Days / Yr` : 'Unmetered'}</strong>
+          </td>
+          <td>
+            <span class="badge ${t.isPaid ? 'badge-success' : 'badge-neutral'}">
+              ${t.isPaid ? 'Paid' : 'Unpaid'}
+            </span>
+          </td>
+          <td><span class="text-xs text-muted">${t.description || ''}</span></td>
+          <td>
+            <span class="badge ${isActive ? 'badge-success' : 'badge-neutral'}"><span class="badge-dot"></span> ${isActive ? 'Active' : 'Inactive'}</span>
+          </td>
+          <td style="text-align: right;">
+            <div style="display: flex; gap: 6px; justify-content: flex-end;">
+              <button class="btn btn-secondary btn-sm btn-edit-lt" data-lt-id="${t.id}">
+                <i data-lucide="edit-2" style="width: 14px; height: 14px;"></i> Edit
+              </button>
+              <button class="btn btn-sm ${isActive ? 'btn-danger-outline' : 'btn-success'} btn-toggle-lt" data-lt-id="${t.id}">
+                ${isActive ? 'Deactivate' : 'Activate'}
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+      }).join('');
+
+      UI.initIcons();
+      attachEditEvents();
+    }
+
+    function attachEditEvents() {
+      document.querySelectorAll('.btn-edit-lt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.ltId;
+          const t = Storage.getItemById(STORAGE_KEYS.LEAVE_TYPES, id);
+          if (!t) return;
+
+          document.getElementById('lt-id-input').value = t.id;
+          document.getElementById('lt-name-input').value = t.name;
+          document.getElementById('lt-code-input').value = t.code || '';
+          document.getElementById('lt-allowance-input').value = t.allowance;
+          document.getElementById('lt-desc-input').value = t.description || '';
+          document.getElementById('lt-req-doc-checkbox').checked = Boolean(t.requiresDocument);
+          
+          const isPaid = !!t.isPaid;
+          document.querySelector(`input[name="is_paid"][value="${isPaid}"]`).checked = true;
+          document.getElementById('opt-paid').classList.toggle('selected', isPaid);
+          document.getElementById('opt-unpaid').classList.toggle('selected', !isPaid);
+
+          document.getElementById('lt-modal-title').textContent = `Edit ${t.name}`;
+          UI.openModal('leave-type-modal');
+        });
+      });
+
+      document.querySelectorAll('.btn-toggle-lt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.ltId;
+          const t = Storage.getItemById(STORAGE_KEYS.LEAVE_TYPES, id);
+          if (!t) return;
+          const nextState = t.isActive === false;
+          if (Storage._backendOnline && typeof ApiClient !== 'undefined') {
+            const res = ApiClient.requestSync('PATCH', `/api/leave-types/${encodeURIComponent(id)}/status`, { isActive: nextState });
+            if (res.ok) {
+              Storage.refresh();
+              UI.toast('Updated', `${t.name} is now ${nextState ? 'Active' : 'Inactive'}.`, 'info');
+              renderLeaveTypes();
+            }
+          } else {
+            Storage.updateItem(STORAGE_KEYS.LEAVE_TYPES, id, { isActive: nextState });
+            renderLeaveTypes();
+          }
+        });
+      });
+    }
+
+    function setupEvents() {
+      document.querySelectorAll('input[name="is_paid"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          const isPaid = e.target.value === 'true';
+          document.getElementById('opt-paid').classList.toggle('selected', isPaid);
+          document.getElementById('opt-unpaid').classList.toggle('selected', !isPaid);
+        });
+      });
+
+      document.getElementById('btn-add-leave-type').addEventListener('click', () => {
+        document.getElementById('lt-id-input').value = '';
+        document.getElementById('lt-name-input').value = '';
+        document.getElementById('lt-code-input').value = '';
+        document.getElementById('lt-allowance-input').value = '10';
+        document.getElementById('lt-desc-input').value = '';
+        document.getElementById('lt-req-doc-checkbox').checked = false;
+        document.getElementById('lt-modal-title').textContent = 'Add Leave Type';
+        UI.openModal('leave-type-modal');
+      });
+
+      document.getElementById('btn-save-leave-type').addEventListener('click', () => {
+        const id = document.getElementById('lt-id-input').value;
+        const name = document.getElementById('lt-name-input').value.trim();
+        const code = document.getElementById('lt-code-input').value.trim();
+        const allowance = parseInt(document.getElementById('lt-allowance-input').value) || 0;
+        const isPaid = document.querySelector('input[name="is_paid"]:checked').value === 'true';
+        const description = document.getElementById('lt-desc-input').value.trim();
+        const requiresDocument = document.getElementById('lt-req-doc-checkbox').checked;
+
+        if (!name) {
+          alert('Leave type name is required.');
+          return;
+        }
+
+        if (id) {
+          Storage.updateItem(STORAGE_KEYS.LEAVE_TYPES, id, { name, code, allowance, isPaid, description, requiresDocument });
+          UI.toast('Updated', `Leave type ${name} updated.`, 'success');
+        } else {
+          const newId = `lt_${Date.now()}`;
+          Storage.addItem(STORAGE_KEYS.LEAVE_TYPES, { id: newId, name, code, allowance, isPaid, isActive: true, description, requiresDocument });
+          UI.toast('Created', `Leave type ${name} created.`, 'success');
+        }
+
+        UI.closeModal('leave-type-modal');
+        renderLeaveTypes();
+      });
+    }
+  </script>
+</body>
+</html>

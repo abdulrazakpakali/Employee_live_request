@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports & Analytics | ApexWorkforce Platform</title>
+  <meta name="description" content="Executive reporting dashboard, leave usage metrics, department statistics, and data exports.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Reports & Analytics</h1>
+            <div class="page-breadcrumbs">
+              <span>Administration</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Analytics & Reports</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <select class="filter-select" id="report-year-select">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+              <option value="All">All Years</option>
+            </select>
+            <button class="btn btn-primary" id="btn-export-full-report">
+              <i data-lucide="download"></i> Export Analytics CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Executive KPI Cards -->
+        <div class="stat-summary-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #EBF4FC; color: #1E6091;">
+              <i data-lucide="calendar"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Leave Days Taken</span>
+              <span class="stat-value" id="report-total-days">--</span>
+              <span class="text-xs text-muted">Approved year to date</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #E8F7F2; color: #137754;">
+              <i data-lucide="users"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Average Utilization Rate</span>
+              <span class="stat-value" id="report-avg-days">--</span>
+              <span class="text-xs text-muted">Per active employee</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #F5F3FF; color: #6D28D9;">
+              <i data-lucide="file-check"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Applications Filed</span>
+              <span class="stat-value" id="report-total-reqs">--</span>
+              <span class="text-xs text-muted">Across all departments</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Chart Row -->
+        <div class="dashboard-main-row" style="margin-top: 24px;">
+          <!-- Monthly Leave Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Monthly Leave Trend (2026)</h2>
+                <div class="card-subtitle">Approved days taken across months</div>
+              </div>
+            </div>
+            <div class="card-body" style="height: 300px;">
+              <canvas id="monthlyLeaveChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Leave Type Donut Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Leave Type Breakdown</h2>
+                <div class="card-subtitle">Distribution by leave category</div>
+              </div>
+            </div>
+            <div class="card-body" style="height: 300px;">
+              <canvas id="leaveTypeChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Wise Leave Bar Chart -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Department-wise Absence Distribution</h2>
+              <div class="card-subtitle">Total leave days taken by each organizational unit</div>
+            </div>
+          </div>
+          <div class="card-body" style="height: 260px;">
+            <canvas id="deptLeaveChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Yearly Summary Table -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Yearly Leave Summary</h2>
+              <div class="card-subtitle">Annual leave application volume and approved days</div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Total Requests</th>
+                  <th>Approved Days</th>
+                  <th>Pending</th>
+                  <th>Rejected</th>
+                </tr>
+              </thead>
+              <tbody id="yearly-summary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/reports.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'reports' })) return;
+      Reports.init();
+    });
+  </script>
+</body>
+</html>

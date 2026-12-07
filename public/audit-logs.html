@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Logs | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">System Audit Logs</h1>
+            <div class="page-breadcrumbs">
+              <span>Workforce &amp; Analytics</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Audit Trail</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary" id="btn-export-audit"><i data-lucide="download"></i> Export CSV</button>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="audit-search-input" placeholder="Search by actor, action, target ID, details...">
+            </div>
+            <div class="filter-group">
+              <select class="filter-select" id="audit-action-filter">
+                <option value="All">All Actions</option>
+                <option value="USER_LOGIN">USER_LOGIN</option>
+                <option value="LEAVE_SUBMITTED">LEAVE_SUBMITTED</option>
+                <option value="LEAVE_APPROVED">LEAVE_APPROVED</option>
+                <option value="LEAVE_REJECTED">LEAVE_REJECTED</option>
+                <option value="LEAVE_CANCELLED">LEAVE_CANCELLED</option>
+                <option value="EMPLOYEE_CREATED">EMPLOYEE_CREATED</option>
+                <option value="EMPLOYEE_UPDATED">EMPLOYEE_UPDATED</option>
+                <option value="MANAGER_ASSIGNED">MANAGER_ASSIGNED</option>
+                <option value="POLICIES_UPDATED">POLICIES_UPDATED</option>
+              </select>
+              <span class="text-xs text-muted" id="audit-count-label">Loading...</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>Timestamp</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    let auditSearch = '';
+    let auditAction = 'All';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'audit-logs' })) return;
+      renderAuditLogs();
+      document.getElementById('audit-search-input').addEventListener('input', (e) => {
+        auditSearch = e.target.value;
+        renderAuditLogs();
+      });
+      document.getElementById('audit-action-filter').addEventListener('change', (e) => {
+        auditAction = e.target.value;
+        renderAuditLogs();
+      });
+      document.getElementById('btn-export-audit').addEventListener('click', () => {
+        const logs = Storage.get(STORAGE_KEYS.AUDIT_LOGS, []);
+        UI.exportToCSV('ApexWorkforce_Audit_Logs.csv', logs);
+      });
+    });
+
+    function renderAuditLogs() {
+      let logs = Storage.get(STORAGE_KEYS.AUDIT_LOGS, []);
+      if (auditAction !== 'All') {
+        logs = logs.filter(l => l.action === auditAction);
+      }
+      if (auditSearch.trim()) {
+        const q = auditSearch.trim().toLowerCase();
+        logs = logs.filter(l =>
+          (l.actorName && l.actorName.toLowerCase().includes(q)) ||
+          (l.action && l.action.toLowerCase().includes(q)) ||
+          (l.details && l.details.toLowerCase().includes(q)) ||
+          (l.targetId && l.targetId.toLowerCase().includes(q))
+        );
+      }
+
+      document.getElementById('audit-count-label').textContent = `${logs.length} Event(s)`;
+      const tbody = document.getElementById('audit-logs-tbody');
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding: 36px;">No audit records match your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td><strong class="font-mono text-xs">${l.id}</strong></td>
+          <td class="text-xs text-muted">${new Date(l.timestamp).toLocaleString()}</td>
+          <td><strong>${l.actorName}</strong> <span class="badge badge-neutral text-xs">${l.actorRole}</span></td>
+          <td><span class="badge badge-primary font-mono text-xs">${l.action}</span></td>
+          <td class="text-xs">${l.targetType || ''} ${l.targetId ? `(${l.targetId})` : ''}</td>
+          <td class="text-xs">${l.details}</td>
+        </tr>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

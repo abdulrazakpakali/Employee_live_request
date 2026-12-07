@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for Leave | ApexWorkforce Platform</title>
+  <meta name="description" content="Submit a new employee leave application with automatic working days and holiday calculation.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container" style="max-width: 900px; margin: 0 auto; width: 100%;">
+        
+        <!-- Header -->
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Apply for Leave</h1>
+            <div class="page-breadcrumbs">
+              <span>Leave Management</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">New Application</span>
+            </div>
+          </div>
+          <a href="leave-dashboard.html" class="btn btn-secondary">
+            <i data-lucide="arrow-left"></i> Back to Dashboard
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Leave Request Form</h2>
+              <div class="card-subtitle">Weekends and company holidays are automatically excluded from working-day counts</div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <form id="apply-leave-form">
+              
+              <!-- Leave Type Selector -->
+              <div class="form-group">
+                <label class="form-label" for="leave-type-select">Leave Type <span class="required">*</span></label>
+                <select id="leave-type-select" class="form-control" required>
+                  <option value="">Select a leave category...</option>
+                  <!-- Populated by JS -->
+                </select>
+                <div class="form-hint" id="leave-type-balance-hint">Select a category to view your available balance.</div>
+              </div>
+
+              <!-- Day Type: Full Day or Half Day -->
+              <div class="form-group">
+                <label class="form-label">Duration Type</label>
+                <div class="radio-options-grid">
+                  <label class="radio-card selected" id="opt-full-day">
+                    <input type="radio" name="day_type" value="full" checked>
+                    <div>
+                      <strong class="font-semibold text-sm">Full Day(s)</strong>
+                      <div class="text-xs text-muted">Standard full working day absence</div>
+                    </div>
+                  </label>
+
+                  <label class="radio-card" id="opt-half-day">
+                    <input type="radio" name="day_type" value="half">
+                    <div>
+                      <strong class="font-semibold text-sm">Half Day (0.5 Day)</strong>
+                      <div class="text-xs text-muted">Morning or afternoon half day</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Half day period option (conditional) -->
+              <div class="form-group" id="half-day-period-group" style="display: none;">
+                <label class="form-label">Half Day Period <span class="required">*</span></label>
+                <select id="half-day-period" class="form-control">
+                  <option value="Morning">Morning Session (09:00 - 13:00)</option>
+                  <option value="Afternoon">Afternoon Session (13:30 - 17:30)</option>
+                </select>
+              </div>
+
+              <!-- Date Range Selection -->
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="start-date-input">Start Date <span class="required">*</span></label>
+                  <input type="date" id="start-date-input" class="form-control" required>
+                </div>
+
+                <div class="form-group" id="end-date-group">
+                  <label class="form-label" for="end-date-input">End Date <span class="required">*</span></label>
+                  <input type="date" id="end-date-input" class="form-control" required>
+                </div>
+              </div>
+
+              <!-- Real-time Calculation & Holiday preview box -->
+              <div class="calc-preview-card" id="calculation-preview-box">
+                <div class="calc-preview-title">
+                  <i data-lucide="calculator"></i>
+                  <span>Calculated Working Days Breakdown</span>
+                </div>
+                <div class="calc-breakdown-list">
+                  <div class="calc-item">
+                    <span>Selected Date Span:</span>
+                    <strong id="preview-span-text">0 days</strong>
+                  </div>
+                  <div class="calc-item">
+                    <span>Weekend Days Excluded:</span>
+                    <strong id="preview-weekends-text">0 days</strong>
+                  </div>
+                  <div class="calc-item">
+                    <span>Holidays Excluded:</span>
+                    <strong id="preview-holidays-text">0 days</strong>
+                  </div>
+                  <div class="calc-item total">
+                    <span>Total Working Days to Deduct:</span>
+                    <strong id="preview-total-days" style="font-size: 16px;">0.0 Days</strong>
+                  </div>
+                </div>
+                <div id="preview-holiday-details" style="font-size: 11px; color: var(--color-dark-blue); margin-top: 8px;"></div>
+              </div>
+
+              <!-- Reason for Leave -->
+              <div class="form-group">
+                <label class="form-label" for="leave-reason">Reason for Leave <span class="required">*</span></label>
+                <textarea id="leave-reason" class="form-control" placeholder="Please provide specific details regarding this absence request for your manager's review..." required></textarea>
+                <div class="form-hint">A clear reason helps speed up management approval.</div>
+              </div>
+
+              <!-- Supporting Document Upload -->
+              <div class="form-group">
+                <label class="form-label" for="leave-attachment-input">Supporting Document <span class="text-xs text-muted">(Optional, required for Sick Leave 3+ days)</span></label>
+                <input type="file" id="leave-attachment-input" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx">
+                <div class="form-hint" id="attachment-status-hint">Accepted: PDF, JPG, PNG, DOC (max 1 MB).</div>
+              </div>
+
+              <!-- Form Actions -->
+              <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--color-border);">
+                <a href="leave-dashboard.html" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="btn-submit-leave">
+                  <i data-lucide="send"></i> Submit Leave Application
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/leave.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'apply-leave' })) return;
+      populateLeaveTypes();
+      setupFormListeners();
+    });
+
+    function populateLeaveTypes() {
+      const select = document.getElementById('leave-type-select');
+      const user = Auth.getCurrentUser();
+      const leaveTypes = (Storage.get(STORAGE_KEYS.LEAVE_TYPES, []) || []).filter(t => t.isActive !== false);
+
+      select.innerHTML = '<option value="">Select a leave category...</option>' + 
+        leaveTypes.map(t => {
+          const bal = Leave.getBalance(user.id, t.id);
+          const balanceText = t.id === 'lt_unpaid' || t.allowance === 0 ? 'Unmetered' : `${bal.remaining} days available`;
+          return `<option value="${t.id}">${t.name} (${t.code}) - ${balanceText}</option>`;
+        }).join('');
+    }
+
+    function setupFormListeners() {
+      const user = Auth.getCurrentUser();
+      const typeSelect = document.getElementById('leave-type-select');
+      const startInput = document.getElementById('start-date-input');
+      const endInput = document.getElementById('end-date-input');
+      const hint = document.getElementById('leave-type-balance-hint');
+
+      // Set min date to today or start of current year
+      const today = new Date().toISOString().split('T')[0];
+      startInput.min = '2026-01-01';
+      endInput.min = '2026-01-01';
+
+      // Type change
+      typeSelect.addEventListener('change', () => {
+        const val = typeSelect.value;
+        if (val) {
+          const bal = Leave.getBalance(user.id, val);
+          if (val === 'lt_unpaid') {
+            hint.innerHTML = `<span style="color: var(--color-text);">Unpaid Leave is unmetered and requires manager authorization.</span>`;
+          } else {
+            hint.innerHTML = `<strong style="color: var(--color-primary);">${bal.remaining} Days Remaining</strong> (Total Allocated: ${bal.total}d | Used: ${bal.used}d | In Review: ${bal.pending}d)`;
+          }
+        } else {
+          hint.textContent = 'Select a category to view your available balance.';
+        }
+        recalc();
+      });
+
+      // Radio toggles for Full Day / Half Day
+      document.querySelectorAll('input[name="day_type"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          const isHalf = e.target.value === 'half';
+          document.getElementById('opt-full-day').classList.toggle('selected', !isHalf);
+          document.getElementById('opt-half-day').classList.toggle('selected', isHalf);
+          document.getElementById('half-day-period-group').style.display = isHalf ? 'block' : 'none';
+          document.getElementById('end-date-group').style.display = isHalf ? 'none' : 'block';
+
+          if (isHalf && startInput.value) {
+            endInput.value = startInput.value;
+          }
+          recalc();
+        });
+      });
+
+      startInput.addEventListener('change', () => {
+        const isHalf = document.querySelector('input[name="day_type"]:checked').value === 'half';
+        if (isHalf || !endInput.value || endInput.value < startInput.value) {
+          endInput.value = startInput.value;
+        }
+        endInput.min = startInput.value;
+        recalc();
+      });
+
+      endInput.addEventListener('change', recalc);
+
+      function recalc() {
+        const sVal = startInput.value;
+        const eVal = endInput.value;
+        const isHalf = document.querySelector('input[name="day_type"]:checked').value === 'half';
+
+        if (!sVal) return;
+
+        const calc = Leave.calculateWorkingDays(sVal, isHalf ? sVal : eVal, isHalf);
+        if (calc.error) {
+          document.getElementById('preview-total-days').textContent = 'Invalid dates';
+          document.getElementById('preview-total-days').style.color = 'var(--color-danger)';
+          return;
+        }
+
+        document.getElementById('preview-total-days').style.color = 'var(--color-dark-blue)';
+        document.getElementById('preview-span-text').textContent = isHalf ? '1 calendar day (half-day)' : `${calc.days + calc.weekendDays + calc.holidayDays} calendar days`;
+        document.getElementById('preview-weekends-text').textContent = `${calc.weekendDays} days`;
+        document.getElementById('preview-holidays-text').textContent = `${calc.holidayDays} days`;
+        document.getElementById('preview-total-days').textContent = `${calc.days} Working Day(s)`;
+
+        const holBox = document.getElementById('preview-holiday-details');
+        if (calc.holidaysEncountered && calc.holidaysEncountered.length > 0) {
+          holBox.innerHTML = `<strong>Company Holiday(s) Excluded:</strong> ${calc.holidaysEncountered.map(h => `${h.name} (${h.date})`).join(', ')}`;
+        } else {
+          holBox.innerHTML = '';
+        }
+      }
+
+      let attachedFilePayload = null;
+      const attachInput = document.getElementById('leave-attachment-input');
+      const attachHint = document.getElementById('attachment-status-hint');
+      if (attachInput) {
+        attachInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) {
+            attachedFilePayload = null;
+            attachHint.textContent = 'Accepted: PDF, JPG, PNG, DOC (max 1 MB).';
+            return;
+          }
+          if (file.size > 1024 * 1024) {
+            UI.toast('File Too Large', 'Please attach a document smaller than 1 MB.', 'warning');
+            attachInput.value = '';
+            attachedFilePayload = null;
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            attachedFilePayload = {
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              dataUrl: reader.result
+            };
+            attachHint.innerHTML = `<span style="color: var(--color-success);">Attached: <strong>${file.name}</strong> (${Math.round(file.size / 1024)} KB)</span>`;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Handle form submission
+      const form = document.getElementById('apply-leave-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const typeId = typeSelect.value;
+        const sVal = startInput.value;
+        const isHalf = document.querySelector('input[name="day_type"]:checked').value === 'half';
+        const eVal = isHalf ? sVal : endInput.value;
+        const period = isHalf ? document.getElementById('half-day-period').value : null;
+        const reason = document.getElementById('leave-reason').value.trim();
+
+        if (!typeId) {
+          UI.toast('Validation Error', 'Please select a leave category.', 'warning');
+          return;
+        }
+        if (!sVal || !eVal) {
+          UI.toast('Validation Error', 'Please select valid start and end dates.', 'warning');
+          return;
+        }
+
+        const res = Leave.submitRequest({
+          employeeId: user.id,
+          leaveTypeId: typeId,
+          startDate: sVal,
+          endDate: eVal,
+          isHalfDay: isHalf,
+          halfDayPeriod: period,
+          reason: reason,
+          attachment: attachedFilePayload
+        });
+
+        if (res.success) {
+          UI.toast('Application Submitted', res.message, 'success');
+          setTimeout(() => {
+            window.location.href = 'my-requests.html';
+          }, 800);
+        } else {
+          UI.toast('Submission Failed', res.message, 'danger');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Profile | ApexWorkforce Platform</title>
+  <meta name="description" content="Detailed employee profile with comprehensive leave balances, history and shift rosters.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title" id="profile-emp-name">Employee Profile</h1>
+            <div class="page-breadcrumbs">
+              <span>Administration</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <a href="employees.html" style="color: var(--color-text-secondary);">Employees</a>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary" id="profile-emp-id-breadcrumb">Profile</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <a href="employees.html" class="btn btn-secondary">
+              <i data-lucide="arrow-left"></i> Directory
+            </a>
+            <a href="#" id="profile-edit-btn" class="btn btn-primary">
+              <i data-lucide="edit-2"></i> Edit Employee
+            </a>
+          </div>
+        </div>
+
+        <!-- Top Profile Banner Card -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 20px;">
+              <div class="user-avatar" id="profile-avatar" style="width: 72px; height: 72px; font-size: 24px; box-shadow: var(--shadow-md);">U</div>
+              <div>
+                <h2 style="font-size: 22px; font-weight: 800; color: var(--color-text);" id="profile-full-name">Name</h2>
+                <div class="text-sm text-muted" id="profile-headline">Title &bull; Department</div>
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                  <span class="badge badge-primary text-xs" id="profile-role-badge">Role</span>
+                  <span class="badge badge-success text-xs" id="profile-status-badge">Status</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: var(--font-sm);">
+              <div style="display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary);">
+                <i data-lucide="mail" style="width: 16px; height: 16px;"></i>
+                <span id="profile-email">email</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary);">
+                <i data-lucide="phone" style="width: 16px; height: 16px;"></i>
+                <span id="profile-phone">phone</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary);">
+                <i data-lucide="user-check" style="width: 16px; height: 16px;"></i>
+                <span>Manager: <strong id="profile-manager">Manager</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leave Balance Cards -->
+        <h3 class="font-bold text-base" style="margin-bottom: 14px;">Leave Balances & Allocations</h3>
+        <div class="leave-balance-grid" id="profile-balances-grid" style="margin-bottom: 24px;">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- 2 Column Row: Work Schedule & Upcoming Leave -->
+        <div class="dashboard-main-row">
+          
+          <!-- Work Schedule -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title text-base">Assigned Work Schedule</h3>
+            </div>
+            <div class="card-body" id="profile-schedule-box">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Upcoming Leave -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title text-base">Upcoming Leaves Scheduled</h3>
+            </div>
+            <div class="card-body" id="profile-upcoming-leave-box">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Leave History Table for this employee -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <h3 class="card-title text-base">Leave Application History</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Leave Type</th>
+                  <th>Date Range</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Applied On</th>
+                </tr>
+              </thead>
+              <tbody id="profile-history-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/leave.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'employees' })) return;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const empId = urlParams.get('id') || 'EMP001';
+      renderProfile(empId);
+    });
+
+    function renderProfile(empId) {
+      const emp = Storage.getItemById(STORAGE_KEYS.EMPLOYEES, empId);
+      if (!emp) {
+        alert('Employee not found.');
+        window.location.href = 'employees.html';
+        return;
+      }
+
+      document.getElementById('profile-emp-name').textContent = emp.name;
+      document.getElementById('profile-emp-id-breadcrumb').textContent = emp.id;
+      document.getElementById('profile-avatar').textContent = emp.avatar || emp.name.substring(0, 2).toUpperCase();
+      document.getElementById('profile-full-name').textContent = emp.name;
+      document.getElementById('profile-headline').textContent = `${emp.jobTitle} &bull; ${emp.departmentName || emp.department}`;
+      document.getElementById('profile-role-badge').textContent = emp.role;
+      document.getElementById('profile-status-badge').textContent = emp.status;
+      document.getElementById('profile-email').textContent = emp.email;
+      document.getElementById('profile-phone').textContent = emp.phone || 'N/A';
+      document.getElementById('profile-manager').textContent = emp.managerName || 'Executive';
+      document.getElementById('profile-edit-btn').href = `employee-form.html?id=${emp.id}`;
+
+      // Balances
+      const leaveTypes = Storage.get(STORAGE_KEYS.LEAVE_TYPES, []);
+      const balancesContainer = document.getElementById('profile-balances-grid');
+      balancesContainer.innerHTML = leaveTypes.slice(0, 4).map(t => {
+        const bal = Leave.getBalance(emp.id, t.id);
+        const percent = bal.total > 0 ? Math.round((bal.remaining / bal.total) * 100) : 0;
+        return `
+          <div class="leave-balance-card">
+            <div class="balance-card-title">${t.name}</div>
+            <div class="balance-card-days">${bal.remaining} <span class="balance-card-total">/ ${bal.total} Days</span></div>
+            <div class="balance-card-progress">
+              <div class="balance-progress-fill fill-annual" style="width: ${percent}%;"></div>
+            </div>
+            <div class="balance-card-footer">
+              <span>Used: ${bal.used}d</span>
+              <span>Available: ${bal.remaining}d</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Work Schedule
+      const schedules = Storage.get(STORAGE_KEYS.SCHEDULES, []);
+      const sch = schedules.find(s => s.employeeId === emp.id) || { shift: 'Morning Shift', workingDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], hoursPerWeek: 40 };
+      document.getElementById('profile-schedule-box').innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div><span class="text-xs text-muted">Assigned Shift:</span> <div class="font-bold text-sm">${sch.shift}</div></div>
+          <div><span class="text-xs text-muted">Working Days:</span> <div class="font-medium text-sm">${sch.workingDays.join(', ')}</div></div>
+          <div><span class="text-xs text-muted">Hours Per Week:</span> <div class="font-medium text-sm">${sch.hoursPerWeek || 40} Hours</div></div>
+        </div>
+      `;
+
+      // Upcoming Leaves
+      const requests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+      const today = new Date().toISOString().split('T')[0];
+      const empUpcoming = requests.filter(r => r.employeeId === emp.id && r.status === 'Approved' && r.startDate >= today);
+      const upcomingBox = document.getElementById('profile-upcoming-leave-box');
+      if (empUpcoming.length === 0) {
+        upcomingBox.innerHTML = `<div class="text-xs text-muted">No upcoming approved leaves.</div>`;
+      } else {
+        upcomingBox.innerHTML = empUpcoming.map(u => `
+          <div style="padding: 8px 0; border-bottom: 1px solid var(--color-border-light);">
+            <div class="font-bold text-sm">${u.leaveTypeName} (${u.days} Days)</div>
+            <div class="text-xs text-muted">${UI.formatDateRange(u.startDate, u.endDate)}</div>
+          </div>
+        `).join('');
+      }
+
+      // History
+      const empRequests = requests.filter(r => r.employeeId === emp.id);
+      const historyTbody = document.getElementById('profile-history-tbody');
+      if (empRequests.length === 0) {
+        historyTbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding: 20px;">No leave records found.</td></tr>`;
+      } else {
+        historyTbody.innerHTML = empRequests.map(r => `
+          <tr>
+            <td><strong class="font-mono text-xs">${r.id}</strong></td>
+            <td>${r.leaveTypeName}</td>
+            <td>${UI.formatDateRange(r.startDate, r.endDate)}</td>
+            <td>${r.days} Days</td>
+            <td>${UI.renderStatusBadge(r.status)}</td>
+            <td><span class="text-xs text-muted">${UI.formatDate(r.appliedDate)}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      UI.initIcons();
+    }
+  </script>
+</body>
+</html>

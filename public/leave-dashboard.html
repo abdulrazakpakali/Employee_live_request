@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaves Dashboard | ApexWorkforce Platform</title>
+  <meta name="description" content="Manage and track your employee leave balances, requests, and history with real-time workforce availability.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Shared Sidebar (Injected by navigation.js) -->
+    <aside id="app-sidebar"></aside>
+
+    <!-- App Main Body -->
+    <div class="app-main">
+      <!-- Shared Header (Injected by navigation.js) -->
+      <header id="app-header"></header>
+
+      <!-- Page Content -->
+      <main class="page-container">
+        
+        <!-- Page Header matching primary design reference -->
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Leaves</h1>
+            <div class="page-breadcrumbs">
+              <span>Dashboard</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span>Leave Management</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Leaves Dashboard</span>
+            </div>
+          </div>
+
+          <div class="page-actions">
+            <!-- Date range selector -->
+            <div class="btn btn-secondary btn-sm" id="date-range-badge" style="cursor: pointer; gap: 8px;">
+              <i data-lucide="calendar" style="width: 16px; height: 16px; color: var(--color-primary);"></i>
+              <span id="fiscal-year-display">01 Jan 2026 - 31 Dec 2026</span>
+              <i data-lucide="chevron-down" style="width: 14px; height: 14px; color: var(--color-text-secondary);"></i>
+            </div>
+
+            <!-- View Policy button -->
+            <button class="btn btn-outline" id="btn-view-policy">
+              <i data-lucide="book-open"></i>
+              <span>View Policy</span>
+            </button>
+
+            <!-- Apply for Leave button -->
+            <a href="apply-leave.html" class="btn btn-primary" id="btn-apply-leave">
+              <i data-lucide="plus"></i>
+              <span>Apply for Leave</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 1. Leave Balance Cards (Top 4 Cards) -->
+        <section class="leave-balance-grid" id="leave-balance-cards">
+          <!-- Rendered dynamically by leave-dashboard.js -->
+        </section>
+
+        <!-- 2. Middle Row: Leave Requests (Left) + Leave Tracker (Right) -->
+        <div class="dashboard-main-row">
+          
+          <!-- Left: Leave Requests Section -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Leave Requests</h2>
+                <div class="card-subtitle">Active and recent submissions waiting for manager approval or recently updated</div>
+              </div>
+              <div class="filter-group">
+                <button class="btn btn-sm btn-secondary active req-filter-btn" data-status="All">All</button>
+                <button class="btn btn-sm btn-secondary req-filter-btn" data-status="Pending">Pending</button>
+                <button class="btn btn-sm btn-secondary req-filter-btn" data-status="Approved">Approved</button>
+                <button class="btn btn-sm btn-secondary req-filter-btn" data-status="Rejected">Rejected</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table" id="recent-requests-table">
+                <thead>
+                  <tr>
+                    <th>Leave Type</th>
+                    <th>Date Range</th>
+                    <th>Submission Date</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-requests-tbody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="text-xs text-muted" id="recent-requests-count">Showing active requests</span>
+              <a href="my-requests.html" class="btn btn-outline btn-sm">
+                View All Requests <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Leave Tracker Widget -->
+          <div class="card leave-tracker-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Leave Tracker</h2>
+                <div class="card-subtitle">Annual allowance progression</div>
+              </div>
+              <span class="badge badge-primary">2026 Cycle</span>
+            </div>
+
+            <div class="card-body" style="display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+              
+              <!-- Upcoming Approved Leave banner -->
+              <div class="tracker-upcoming-badge" id="tracker-upcoming-box">
+                <i data-lucide="calendar-check" style="width: 18px; height: 18px;"></i>
+                <div id="tracker-upcoming-text">No upcoming approved leave scheduled</div>
+              </div>
+
+              <!-- Circular Progress Indicator -->
+              <div class="tracker-circle-container">
+                <div class="circle-progress-wrapper">
+                  <svg class="circle-svg" viewBox="0 0 170 170">
+                    <circle class="circle-bg" cx="85" cy="85" r="70"></circle>
+                    <circle class="circle-fill" id="tracker-svg-fill" cx="85" cy="85" r="70"></circle>
+                  </svg>
+                  <div class="circle-text">
+                    <span class="circle-days" id="tracker-remaining-days">18</span>
+                    <span class="circle-label">Days Left</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats Breakdown Row -->
+              <div class="tracker-stats-row">
+                <div class="tracker-stat-item">
+                  <span class="tracker-stat-label">Used Days</span>
+                  <span class="tracker-stat-val" id="tracker-used-val" style="color: var(--color-warning);">6 Days</span>
+                </div>
+                <div class="tracker-stat-item" style="border-left: 1px solid var(--color-border); padding-left: 14px;">
+                  <span class="tracker-stat-label">Total Allocated</span>
+                  <span class="tracker-stat-val" id="tracker-total-val" style="color: var(--color-primary);">24 Days</span>
+                </div>
+              </div>
+
+              <!-- Action Button -->
+              <a href="leave-calendar.html" class="btn btn-secondary" style="width: 100%; justify-content: center;">
+                <i data-lucide="calendar"></i>
+                <span>View Leave Calendar</span>
+              </a>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 3. Bottom Section: Leave History Table with Filters & Pagination -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Leave History</h2>
+              <div class="card-subtitle">Complete historical record of applied, approved, rejected, and cancelled leaves</div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary btn-sm" id="btn-export-history">
+                <i data-lucide="download"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Filters Toolbar -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="history-search-input" placeholder="Search by reason, type, ID...">
+            </div>
+
+            <div class="filter-group">
+              <!-- Year filter -->
+              <select class="filter-select" id="history-year-filter">
+                <option value="All">All Years</option>
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+              </select>
+
+              <!-- Leave type filter -->
+              <select class="filter-select" id="history-type-filter">
+                <option value="All">All Leave Types</option>
+                <option value="lt_annual">Annual Leave</option>
+                <option value="lt_sick">Sick Leave</option>
+                <option value="lt_paternity">Paternity Leave</option>
+                <option value="lt_casual">Casual Leave</option>
+                <option value="lt_unpaid">Unpaid Leave</option>
+              </select>
+
+              <!-- Status filter -->
+              <select class="filter-select" id="history-status-filter">
+                <option value="All">All Statuses</option>
+                <option value="Approved">Approved</option>
+                <option value="Pending">Pending</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Content -->
+          <div class="table-responsive">
+            <table class="data-table" id="history-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Leave Type</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Duration</th>
+                  <th>Applied On</th>
+                  <th>Approver / Reason</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-wrapper" id="history-pagination">
+            <div class="pagination-info" id="pagination-info">Showing 1 to 5 of 6 entries</div>
+            <div class="pagination-buttons" id="pagination-buttons">
+              <!-- Dynamically populated buttons -->
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: View Company Leave Policy -->
+  <div class="modal-backdrop" id="policy-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="font-bold text-lg" style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="book-open" style="color: var(--color-primary);"></i> Company Leave Policy & Guidelines
+        </h3>
+        <button class="btn-icon" data-close-modal aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="font-size: var(--font-sm); line-height: 1.6; color: var(--color-text);">
+        <h4 class="font-semibold text-base" style="margin-bottom: 8px; color: var(--color-primary);">1. Annual Leave (24 Days / Year)</h4>
+        <p class="text-muted" style="margin-bottom: 14px;">
+          All full-time employees accrue 2 days of paid annual vacation per month. Requests greater than 3 consecutive working days require at least 5 business days prior notice.
+        </p>
+
+        <h4 class="font-semibold text-base" style="margin-bottom: 8px; color: var(--color-warning);">2. Sick & Medical Leave (12 Days / Year)</h4>
+        <p class="text-muted" style="margin-bottom: 14px;">
+          Paid sick leave covers acute personal health conditions, medical treatments, or recovery. Medical certification is required for absences exceeding 3 consecutive business days.
+        </p>
+
+        <h4 class="font-semibold text-base" style="margin-bottom: 8px; color: var(--color-purple);">3. Paternity / Parental Leave (14 Days)</h4>
+        <p class="text-muted" style="margin-bottom: 14px;">
+          Provided to new fathers and primary caregivers upon birth or adoption of a child, payable within the child's first 12 months.
+        </p>
+
+        <h4 class="font-semibold text-base" style="margin-bottom: 8px; color: var(--color-success);">4. Casual Leave (8 Days / Year)</h4>
+        <p class="text-muted" style="margin-bottom: 14px;">
+          Designed for unforeseen domestic exigencies, urgent personal errands, or half-day requirements.
+        </p>
+
+        <h4 class="font-semibold text-base" style="margin-bottom: 8px; color: var(--color-text-secondary);">5. Workforce Staffing Thresholds</h4>
+        <p class="text-muted">
+          Managers must ensure minimum team coverage before approving leave to avoid project schedule interruptions.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal>Close</button>
+        <a href="apply-leave.html" class="btn btn-primary">Apply Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: View Leave Request Details -->
+  <div class="modal-backdrop" id="leave-detail-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="font-bold text-lg" id="modal-req-title">Leave Request Details</h3>
+        <button class="btn-icon" data-close-modal aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-req-body">
+        <!-- Injected by JS -->
+      </div>
+      <div class="modal-footer" id="modal-req-footer">
+        <button class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/leave.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    // State management for Leave Dashboard
+    let currentFilterStatus = 'All';
+    let historyFilters = {
+      search: '',
+      year: '2026',
+      type: 'All',
+      status: 'All'
+    };
+    let historyPage = 1;
+    const historyPageSize = 5;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize shared Navigation
+      Navigation.init({ activePage: 'leave-dashboard' });
+
+      // Render Dashboard Components
+      renderBalanceCards();
+      renderRecentRequests();
+      renderLeaveTracker();
+      renderHistoryTable();
+
+      // Setup Event Listeners
+      setupLeaveDashboardEvents();
+    });
+
+    // 1. Render Leave Balance Cards
+    function renderBalanceCards() {
+      const container = document.getElementById('leave-balance-cards');
+      if (!container) return;
+
+      const user = Auth.getCurrentUser();
+      const leaveTypes = Storage.get(STORAGE_KEYS.LEAVE_TYPES, []);
+
+      // Filter types to match the screenshot primary 4: Annual, Sick, Paternity, Unpaid
+      const targetTypes = ['lt_annual', 'lt_sick', 'lt_paternity', 'lt_unpaid'];
+      
+      const html = targetTypes.map(typeId => {
+        const typeInfo = leaveTypes.find(t => t.id === typeId) || {
+          name: 'Leave',
+          allowance: 0,
+          color: '#347DBB',
+          bgColor: '#EBF4FC',
+          icon: 'calendar'
+        };
+
+        const balance = Leave.getBalance(user.id, typeId);
+        let percent = 0;
+        if (balance.total > 0) {
+          percent = Math.min(100, Math.round((balance.remaining / balance.total) * 100));
+        }
+
+        // Color & class mapping
+        let iconClass = 'icon-annual';
+        let fillClass = 'fill-annual';
+        if (typeId === 'lt_sick') { iconClass = 'icon-sick'; fillClass = 'fill-sick'; }
+        if (typeId === 'lt_paternity') { iconClass = 'icon-paternity'; fillClass = 'fill-paternity'; }
+        if (typeId === 'lt_unpaid') { iconClass = 'icon-unpaid'; fillClass = 'fill-unpaid'; }
+
+        return `
+          <div class="leave-balance-card">
+            <div class="balance-card-header">
+              <div class="balance-card-icon ${iconClass}">
+                <i data-lucide="${typeInfo.icon || 'calendar'}"></i>
+              </div>
+              <span class="balance-card-tag">${typeInfo.isPaid ? 'Paid' : 'Unpaid'}</span>
+            </div>
+
+            <div class="balance-card-title">${typeInfo.name}</div>
+
+            <div class="balance-card-days">
+              <span>${balance.remaining}</span>
+              ${typeInfo.allowance > 0 ? `<span class="balance-card-total">/ ${balance.total} Days Available</span>` : `<span class="balance-card-total">Days Taken: ${balance.used}</span>`}
+            </div>
+
+            <div class="balance-card-progress">
+              <div class="balance-progress-fill ${fillClass}" style="width: ${typeInfo.allowance > 0 ? percent : (balance.used > 0 ? 100 : 0)}%;"></div>
+            </div>
+
+            <div class="balance-card-footer">
+              <span>Used: <strong>${balance.used} d</strong></span>
+              ${balance.pending > 0 ? `<span style="color: var(--color-warning);">Pending: ${balance.pending} d</span>` : `<span>Available: ${balance.remaining} d</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+      UI.initIcons();
+    }
+
+    // 2. Render Recent Leave Requests Table
+    function renderRecentRequests() {
+      const tbody = document.getElementById('recent-requests-tbody');
+      if (!tbody) return;
+
+      const user = Auth.getCurrentUser();
+      const allRequests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+      
+      // Get requests for this user
+      let userRequests = allRequests.filter(r => r.employeeId === user.id);
+
+      if (currentFilterStatus !== 'All') {
+        userRequests = userRequests.filter(r => r.status.toLowerCase() === currentFilterStatus.toLowerCase());
+      }
+
+      if (userRequests.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 32px 16px;">
+              <div class="empty-state" style="padding: 16px;">
+                <div class="empty-state-icon"><i data-lucide="file-question"></i></div>
+                <div class="empty-state-title">No ${currentFilterStatus !== 'All' ? currentFilterStatus : ''} requests found</div>
+                <div class="empty-state-desc">You have no leave requests matching this filter criteria.</div>
+              </div>
+            </td>
+          </tr>
+        `;
+        UI.initIcons();
+        return;
+      }
+
+      // Show top 4 requests
+      const displayList = userRequests.slice(0, 4);
+
+      tbody.innerHTML = displayList.map(req => {
+        let typeBadgeClass = 'type-annual';
+        if (req.leaveTypeId === 'lt_sick') typeBadgeClass = 'type-sick';
+        if (req.leaveTypeId === 'lt_paternity') typeBadgeClass = 'type-paternity';
+        if (req.leaveTypeId === 'lt_casual') typeBadgeClass = 'type-casual';
+        if (req.leaveTypeId === 'lt_unpaid') typeBadgeClass = 'type-unpaid';
+
+        return `
+          <tr>
+            <td>
+              <div class="leave-type-tag">
+                <span class="leave-type-icon ${typeBadgeClass}">
+                  <i data-lucide="${req.isHalfDay ? 'clock' : 'calendar'}" style="width: 14px; height: 14px;"></i>
+                </span>
+                <span class="font-semibold">${req.leaveTypeName}</span>
+              </div>
+            </td>
+            <td>
+              <span class="font-medium">${UI.formatDateRange(req.startDate, req.endDate)}</span>
+            </td>
+            <td>
+              <span class="text-muted text-xs">${UI.formatDate(req.appliedDate)}</span>
+            </td>
+            <td>
+              <span class="font-semibold">${req.days} Day${req.days > 1 ? 's' : ''}</span>
+              ${req.isHalfDay ? `<span class="badge badge-neutral text-xs" style="margin-left: 4px;">${req.halfDayPeriod || 'Half Day'}</span>` : ''}
+            </td>
+            <td>
+              ${UI.renderStatusBadge(req.status)}
+            </td>
+            <td style="text-align: right;">
+              <button class="btn btn-secondary btn-sm btn-view-request" data-req-id="${req.id}" title="View Details">
+                <i data-lucide="eye" style="width: 14px; height: 14px;"></i> View
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      UI.initIcons();
+      attachRequestViewEvents();
+    }
+
+    // 3. Render Leave Tracker Widget
+    function renderLeaveTracker() {
+      const user = Auth.getCurrentUser();
+      const allRequests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+      
+      // Calculate annual leave breakdown
+      const annualBalance = Leave.getBalance(user.id, 'lt_annual');
+      const total = annualBalance.total;
+      const remaining = annualBalance.remaining;
+      const used = annualBalance.used;
+
+      // Update text values
+      document.getElementById('tracker-remaining-days').textContent = remaining;
+      document.getElementById('tracker-used-val').textContent = `${used} Days`;
+      document.getElementById('tracker-total-val').textContent = `${total} Days`;
+
+      // Circular SVG progress calculation: circumference = 2 * PI * 70 ~= 440
+      const circumference = 440;
+      const percentLeft = total > 0 ? (remaining / total) : 0;
+      const offset = circumference - (circumference * percentLeft);
+      const fillCircle = document.getElementById('tracker-svg-fill');
+      if (fillCircle) {
+        fillCircle.style.strokeDashoffset = offset;
+      }
+
+      // Check for next upcoming approved leave
+      const today = new Date().toISOString().split('T')[0];
+      const upcoming = allRequests
+        .filter(r => r.employeeId === user.id && r.status === 'Approved' && r.startDate >= today)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+
+      const upcomingBox = document.getElementById('tracker-upcoming-box');
+      const upcomingText = document.getElementById('tracker-upcoming-text');
+
+      if (upcoming) {
+        upcomingBox.style.display = 'flex';
+        upcomingText.innerHTML = `<strong>Upcoming:</strong> ${upcoming.leaveTypeName} (${UI.formatDateRange(upcoming.startDate, upcoming.endDate)} - ${upcoming.days}d)`;
+      } else {
+        upcomingText.innerHTML = `<span>No upcoming leaves scheduled. Ready for planning!</span>`;
+      }
+    }
+
+    // 4. Render Leave History with Filters & Pagination
+    function renderHistoryTable() {
+      const tbody = document.getElementById('history-tbody');
+      if (!tbody) return;
+
+      const user = Auth.getCurrentUser();
+      const allRequests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+
+      // Filter to current user
+      let filtered = allRequests.filter(r => r.employeeId === user.id);
+
+      // Search filter
+      if (historyFilters.search.trim()) {
+        const q = historyFilters.search.toLowerCase();
+        filtered = filtered.filter(r => 
+          r.id.toLowerCase().includes(q) ||
+          r.leaveTypeName.toLowerCase().includes(q) ||
+          (r.reason && r.reason.toLowerCase().includes(q))
+        );
+      }
+
+      // Year filter
+      if (historyFilters.year !== 'All') {
+        filtered = filtered.filter(r => r.startDate.startsWith(historyFilters.year));
+      }
+
+      // Type filter
+      if (historyFilters.type !== 'All') {
+        filtered = filtered.filter(r => r.leaveTypeId === historyFilters.type);
+      }
+
+      // Status filter
+      if (historyFilters.status !== 'All') {
+        filtered = filtered.filter(r => r.status.toLowerCase() === historyFilters.status.toLowerCase());
+      }
+
+      // Pagination math
+      const totalCount = filtered.length;
+      const totalPages = Math.ceil(totalCount / historyPageSize) || 1;
+      if (historyPage > totalPages) historyPage = 1;
+
+      const startIndex = (historyPage - 1) * historyPageSize;
+      const endIndex = Math.min(startIndex + historyPageSize, totalCount);
+      const pageItems = filtered.slice(startIndex, endIndex);
+
+      // Render pagination count info
+      const infoEl = document.getElementById('pagination-info');
+      if (infoEl) {
+        infoEl.textContent = totalCount === 0 
+          ? 'Showing 0 of 0 entries' 
+          : `Showing ${startIndex + 1} to ${endIndex} of ${totalCount} entries`;
+      }
+
+      // Render pagination buttons
+      const buttonsEl = document.getElementById('pagination-buttons');
+      if (buttonsEl) {
+        let btnHtml = `
+          <button class="page-btn" id="hist-prev-btn" ${historyPage === 1 ? 'disabled' : ''}>
+            <i data-lucide="chevron-left" style="width: 14px; height: 14px;"></i>
+          </button>
+        `;
+        for (let i = 1; i <= totalPages; i++) {
+          btnHtml += `
+            <button class="page-btn ${i === historyPage ? 'active' : ''}" data-page="${i}">${i}</button>
+          `;
+        }
+        btnHtml += `
+          <button class="page-btn" id="hist-next-btn" ${historyPage === totalPages ? 'disabled' : ''}>
+            <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+          </button>
+        `;
+        buttonsEl.innerHTML = btnHtml;
+
+        // Attach pagination events
+        buttonsEl.querySelectorAll('[data-page]').forEach(b => {
+          b.addEventListener('click', (e) => {
+            historyPage = parseInt(e.target.dataset.page);
+            renderHistoryTable();
+          });
+        });
+        const prevBtn = document.getElementById('hist-prev-btn');
+        const nextBtn = document.getElementById('hist-next-btn');
+        if (prevBtn) prevBtn.addEventListener('click', () => { if (historyPage > 1) { historyPage--; renderHistoryTable(); } });
+        if (nextBtn) nextBtn.addEventListener('click', () => { if (historyPage < totalPages) { historyPage++; renderHistoryTable(); } });
+      }
+
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 40px 16px;">
+              <div class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="search-x"></i></div>
+                <div class="empty-state-title">No leave history records found</div>
+                <div class="empty-state-desc">Try clearing or adjusting your search filters.</div>
+              </div>
+            </td>
+          </tr>
+        `;
+        UI.initIcons();
+        return;
+      }
+
+      tbody.innerHTML = pageItems.map(req => {
+        let approverText = req.approverName || 'Michael Chen';
+        if (req.status === 'Rejected' && req.rejectionReason) {
+          approverText += ` <span class="text-xs text-muted" title="${req.rejectionReason}">(Reason: ${req.rejectionReason.substring(0, 24)}...)</span>`;
+        }
+
+        return `
+          <tr>
+            <td><strong class="font-mono text-xs">${req.id}</strong></td>
+            <td>
+              <span class="font-semibold">${req.leaveTypeName}</span>
+            </td>
+            <td>${UI.formatDate(req.startDate)}</td>
+            <td>${UI.formatDate(req.endDate)}</td>
+            <td>
+              <span class="font-medium">${req.days} Day${req.days > 1 ? 's' : ''}</span>
+              ${req.isHalfDay ? '<span class="badge badge-neutral text-xs" style="margin-left: 4px;">Half</span>' : ''}
+            </td>
+            <td><span class="text-xs text-muted">${UI.formatDate(req.appliedDate)}</span></td>
+            <td><span class="text-xs">${approverText}</span></td>
+            <td>${UI.renderStatusBadge(req.status)}</td>
+            <td style="text-align: right;">
+              <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                <button class="btn btn-secondary btn-sm btn-view-request" data-req-id="${req.id}" title="View Details">
+                  <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                </button>
+                ${req.status === 'Pending' ? `
+                  <button class="btn btn-danger-outline btn-sm btn-cancel-request" data-req-id="${req.id}" title="Cancel Request">
+                    <i data-lucide="x-circle" style="width: 14px; height: 14px;"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      UI.initIcons();
+      attachRequestViewEvents();
+      attachCancelEvents();
+    }
+
+    // Attach Event Handlers
+    function setupLeaveDashboardEvents() {
+      // 1. Policy Modal
+      const viewPolicyBtn = document.getElementById('btn-view-policy');
+      if (viewPolicyBtn) {
+        viewPolicyBtn.addEventListener('click', () => UI.openModal('policy-modal'));
+      }
+
+      // 2. Leave Requests Status Filter Buttons
+      document.querySelectorAll('.req-filter-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.req-filter-btn').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          currentFilterStatus = e.target.dataset.status;
+          renderRecentRequests();
+        });
+      });
+
+      // 3. Leave History Search Input
+      const searchInput = document.getElementById('history-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          historyFilters.search = e.target.value;
+          historyPage = 1;
+          renderHistoryTable();
+        });
+      }
+
+      // 4. Leave History Year Filter
+      const yearFilter = document.getElementById('history-year-filter');
+      if (yearFilter) {
+        yearFilter.addEventListener('change', (e) => {
+          historyFilters.year = e.target.value;
+          historyPage = 1;
+          renderHistoryTable();
+        });
+      }
+
+      // 5. Leave History Type Filter
+      const typeFilter = document.getElementById('history-type-filter');
+      if (typeFilter) {
+        typeFilter.addEventListener('change', (e) => {
+          historyFilters.type = e.target.value;
+          historyPage = 1;
+          renderHistoryTable();
+        });
+      }
+
+      // 6. Leave History Status Filter
+      const statusFilter = document.getElementById('history-status-filter');
+      if (statusFilter) {
+        statusFilter.addEventListener('change', (e) => {
+          historyFilters.status = e.target.value;
+          historyPage = 1;
+          renderHistoryTable();
+        });
+      }
+
+      // 7. CSV Export
+      const exportBtn = document.getElementById('btn-export-history');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const user = Auth.getCurrentUser();
+          const allRequests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+          const userRequests = allRequests.filter(r => r.employeeId === user.id);
+
+          const exportData = userRequests.map(r => ({
+            'Request ID': r.id,
+            'Employee Name': r.employeeName,
+            'Leave Type': r.leaveTypeName,
+            'Start Date': r.startDate,
+            'End Date': r.endDate,
+            'Working Days': r.days,
+            'Applied Date': r.appliedDate,
+            'Status': r.status,
+            'Approver': r.approverName || '',
+            'Reason': r.reason || '',
+            'Rejection Reason': r.rejectionReason || ''
+          }));
+
+          UI.exportToCSV(`Leave_History_${user.name.replace(/\s+/g, '_')}_2026.csv`, exportData);
+        });
+      }
+    }
+
+    // Attach View details event to buttons
+    function attachRequestViewEvents() {
+      document.querySelectorAll('.btn-view-request').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const reqId = btn.dataset.reqId;
+          const req = Storage.getItemById(STORAGE_KEYS.LEAVE_REQUESTS, reqId);
+          if (!req) return;
+
+          const titleEl = document.getElementById('modal-req-title');
+          const bodyEl = document.getElementById('modal-req-body');
+          const footerEl = document.getElementById('modal-req-footer');
+
+          titleEl.textContent = `Leave Request: ${req.id}`;
+          bodyEl.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--color-border);">
+              <div>
+                <span class="font-bold text-base">${req.leaveTypeName}</span>
+                <div class="text-xs text-muted">Submitted on ${UI.formatDate(req.appliedDate)}</div>
+              </div>
+              <div>${UI.renderStatusBadge(req.status)}</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+              <div>
+                <span class="text-xs text-muted">Dates</span>
+                <div class="font-semibold text-sm">${UI.formatDateRange(req.startDate, req.endDate)}</div>
+              </div>
+              <div>
+                <span class="text-xs text-muted">Total Duration</span>
+                <div class="font-semibold text-sm">${req.days} Working Day(s) ${req.isHalfDay ? `(${req.halfDayPeriod})` : ''}</div>
+              </div>
+              <div>
+                <span class="text-xs text-muted">Applicant</span>
+                <div class="font-semibold text-sm">${req.employeeName}</div>
+              </div>
+              <div>
+                <span class="text-xs text-muted">Designated Approver</span>
+                <div class="font-semibold text-sm">${req.approverName || 'Michael Chen'}</div>
+              </div>
+            </div>
+
+            <div style="background: var(--color-bg); padding: 14px; border-radius: var(--radius-md); margin-bottom: 16px;">
+              <span class="text-xs text-muted font-semibold">Reason for Request:</span>
+              <p style="font-size: var(--font-sm); margin-top: 4px; color: var(--color-text);">${req.reason || 'No specific reason provided.'}</p>
+            </div>
+
+            ${req.rejectionReason ? `
+              <div style="background: var(--color-danger-bg); border-left: 4px solid var(--color-danger); padding: 12px 14px; border-radius: var(--radius-md); margin-bottom: 16px;">
+                <span class="text-xs font-bold" style="color: var(--color-danger-text);">Rejection Reason:</span>
+                <p style="font-size: var(--font-sm); margin-top: 2px; color: var(--color-danger-text);">${req.rejectionReason}</p>
+              </div>
+            ` : ''}
+          `;
+
+          footerEl.innerHTML = `
+            <button class="btn btn-secondary" data-close-modal>Close</button>
+            <a href="leave-details.html?id=${req.id}" class="btn btn-primary">Full Details Page</a>
+          `;
+
+          UI.openModal('leave-detail-modal');
+        });
+      });
+    }
+
+    // Attach cancel request event
+    function attachCancelEvents() {
+      document.querySelectorAll('.btn-cancel-request').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const reqId = btn.dataset.reqId;
+          if (confirm(`Are you sure you want to cancel leave request ${reqId}? This action cannot be undone.`)) {
+            const user = Auth.getCurrentUser();
+            const res = Leave.cancelRequest(reqId, user.id);
+            if (res.success) {
+              UI.toast('Request Cancelled', res.message, 'success');
+              renderBalanceCards();
+              renderRecentRequests();
+              renderLeaveTracker();
+              renderHistoryTable();
+            } else {
+              UI.toast('Error', res.message, 'danger');
+            }
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>

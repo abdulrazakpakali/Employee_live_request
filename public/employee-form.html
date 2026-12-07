@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Record Form | ApexWorkforce Platform</title>
+  <meta name="description" content="Add or update employee profile details and role assignments.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container" style="max-width: 860px; margin: 0 auto; width: 100%;">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title" id="form-heading">Add New Employee</h1>
+            <div class="page-breadcrumbs">
+              <span>Administration</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <a href="employees.html" style="color: var(--color-text-secondary);">Employees</a>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary" id="form-breadcrumb">Employee Form</span>
+            </div>
+          </div>
+          <a href="employees.html" class="btn btn-secondary">
+            <i data-lucide="arrow-left"></i> Back to Directory
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="card-form-title">Employee Information</h2>
+              <div class="card-subtitle">All changes are stored locally in demonstration data store</div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <form id="employee-detail-form">
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="emp-id-input">Employee ID <span class="required">*</span></label>
+                  <input type="text" id="emp-id-input" class="form-control" placeholder="e.g. EMP016" required>
+                  <div class="form-hint">Unique identifier code</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="emp-name-input">Full Name <span class="required">*</span></label>
+                  <input type="text" id="emp-name-input" class="form-control" placeholder="e.g. Eleanor Vance" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="emp-email-input">Work Email <span class="required">*</span></label>
+                  <input type="email" id="emp-email-input" class="form-control" placeholder="e.g. eleanor.vance@company.com" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="emp-phone-input">Phone Number</label>
+                  <input type="text" id="emp-phone-input" class="form-control" placeholder="+1 (555) 000-0000">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="emp-dept-select">Department <span class="required">*</span></label>
+                  <select id="emp-dept-select" class="form-control" required>
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="emp-title-input">Job Title <span class="required">*</span></label>
+                  <input type="text" id="emp-title-input" class="form-control" placeholder="e.g. Senior QA Engineer" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="emp-joining-input">Joining Date <span class="required">*</span></label>
+                  <input type="date" id="emp-joining-input" class="form-control" required value="2026-01-15">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="emp-role-select">Platform System Role <span class="required">*</span></label>
+                  <select id="emp-role-select" class="form-control" required>
+                    <option value="Employee">Employee (Self-Service Leaves)</option>
+                    <option value="Manager">Manager (Team Leaves & Approvals)</option>
+                    <option value="Admin">Admin (System Operations & Configuration)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="emp-manager-select">Reports to Manager</label>
+                  <select id="emp-manager-select" class="form-control">
+                    <option value="">None / Executive Level</option>
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="emp-status-select">Account Status <span class="required">*</span></label>
+                  <select id="emp-status-select" class="form-control" required>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive / Suspended</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--color-border);">
+                <a href="employees.html" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="btn-save-emp">
+                  <i data-lucide="save"></i> Save Employee Record
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/employees.js"></script>
+  <script>
+    let isEdit = false;
+    let editId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'employees' })) return;
+
+      // Populate department dropdown
+      const deptSelect = document.getElementById('emp-dept-select');
+      const departments = Storage.get(STORAGE_KEYS.DEPARTMENTS, []);
+      deptSelect.innerHTML = departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+
+      // Populate managers dropdown
+      const mgrSelect = document.getElementById('emp-manager-select');
+      const employees = Storage.get(STORAGE_KEYS.EMPLOYEES, []);
+      const managers = employees.filter(e => e.role === 'Manager' || e.role === 'Admin');
+      mgrSelect.innerHTML += managers.map(m => `<option value="${m.id}">${m.name} (${m.role})</option>`).join('');
+
+      // Check edit param
+      const urlParams = new URLSearchParams(window.location.search);
+      editId = urlParams.get('id');
+
+      if (editId) {
+        const emp = Storage.getItemById(STORAGE_KEYS.EMPLOYEES, editId);
+        if (emp) {
+          isEdit = true;
+          document.getElementById('form-heading').textContent = `Edit Employee: ${emp.name}`;
+          document.getElementById('card-form-title').textContent = `Update ${emp.id}`;
+          document.getElementById('form-breadcrumb').textContent = `Edit ${emp.id}`;
+
+          const idInput = document.getElementById('emp-id-input');
+          idInput.value = emp.id;
+          idInput.readOnly = true;
+          idInput.style.backgroundColor = 'var(--color-surface-muted)';
+
+          document.getElementById('emp-name-input').value = emp.name;
+          document.getElementById('emp-email-input').value = emp.email;
+          document.getElementById('emp-phone-input').value = emp.phone || '';
+          document.getElementById('emp-dept-select').value = emp.department;
+          document.getElementById('emp-title-input').value = emp.jobTitle;
+          document.getElementById('emp-joining-input').value = emp.joiningDate;
+          document.getElementById('emp-role-select').value = emp.role;
+          document.getElementById('emp-manager-select').value = emp.managerId || '';
+          document.getElementById('emp-status-select').value = emp.status;
+        }
+      }
+
+      // Handle form submit
+      const form = document.getElementById('employee-detail-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const mgrObj = managers.find(m => m.id === document.getElementById('emp-manager-select').value);
+
+        const formData = {
+          id: document.getElementById('emp-id-input').value.trim(),
+          name: document.getElementById('emp-name-input').value.trim(),
+          email: document.getElementById('emp-email-input').value.trim(),
+          phone: document.getElementById('emp-phone-input').value.trim(),
+          department: document.getElementById('emp-dept-select').value,
+          jobTitle: document.getElementById('emp-title-input').value.trim(),
+          joiningDate: document.getElementById('emp-joining-input').value,
+          role: document.getElementById('emp-role-select').value,
+          managerId: document.getElementById('emp-manager-select').value || null,
+          managerName: mgrObj ? mgrObj.name : 'Executive Level',
+          status: document.getElementById('emp-status-select').value
+        };
+
+        const res = EmployeeManager.saveEmployeeForm(formData, isEdit, editId);
+        if (res.success) {
+          UI.toast('Saved', res.message, 'success');
+          setTimeout(() => {
+            window.location.href = 'employees.html';
+          }, 600);
+        } else {
+          UI.toast('Validation Error', res.message, 'danger');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

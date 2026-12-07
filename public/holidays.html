@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Holidays | ApexWorkforce Platform</title>
+  <meta name="description" content="Manage public and company holidays, year filters, and holiday calendar exclusions.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Company Holidays</h1>
+            <div class="page-breadcrumbs">
+              <span>Administration</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Holiday Calendar</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-add-holiday">
+            <i data-lucide="plus"></i> Add Holiday
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="holiday-year-filter" class="text-xs font-semibold text-muted">Filter Year:</label>
+              <select id="holiday-year-filter" class="filter-select">
+                <option value="All">All Years</option>
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+              </select>
+            </div>
+            <div class="text-xs text-muted">All listed holidays are automatically excluded from working-day leave deductions</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Holiday Name</th>
+                  <th>Date</th>
+                  <th>Day of Week</th>
+                  <th>Type</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="holidays-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Holiday Modal -->
+  <div class="modal-backdrop" id="holiday-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="font-bold text-base" id="hol-modal-title">Holiday Details</h3>
+        <button class="btn-icon" data-close-modal><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="hol-id-input">
+        
+        <div class="form-group">
+          <label class="form-label" for="hol-name-input">Holiday Title <span class="required">*</span></label>
+          <input type="text" id="hol-name-input" class="form-control" placeholder="e.g. Memorial Day" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="hol-date-input">Observed Date <span class="required">*</span></label>
+            <input type="date" id="hol-date-input" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="hol-type-select">Holiday Type <span class="required">*</span></label>
+            <select id="hol-type-select" class="form-control">
+              <option value="Public">Public Statutory Holiday</option>
+              <option value="Company">Company Floating Holiday</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="btn-save-holiday">Save Holiday</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'holidays' })) return;
+      renderHolidays();
+      setupEvents();
+    });
+
+    function renderHolidays() {
+      const holidays = Storage.get(STORAGE_KEYS.HOLIDAYS, []);
+      const yearFilter = document.getElementById('holiday-year-filter').value;
+      const tbody = document.getElementById('holidays-tbody');
+
+      let filtered = holidays;
+      if (yearFilter !== 'All') {
+        filtered = holidays.filter(h => h.date.startsWith(yearFilter));
+      }
+
+      filtered.sort((a, b) => a.date.localeCompare(b.date));
+
+      tbody.innerHTML = filtered.map(h => {
+        const d = new Date(h.date);
+        const dayName = d.toLocaleDateString('en-US', { weekday: 'long' });
+
+        return `
+          <tr>
+            <td>
+              <strong class="font-bold text-sm" style="color: var(--color-text);">${h.name}</strong>
+            </td>
+            <td>
+              <span class="font-medium text-sm">${UI.formatDate(h.date)}</span>
+            </td>
+            <td>
+              <span class="text-xs text-muted">${dayName}</span>
+            </td>
+            <td>
+              <span class="badge ${h.type === 'Public' ? 'badge-primary' : 'badge-neutral'}">
+                ${h.type} Holiday
+              </span>
+            </td>
+            <td style="text-align: right;">
+              <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                <button class="btn btn-secondary btn-sm btn-edit-hol" data-hol-id="${h.id}" title="Edit">
+                  <i data-lucide="edit-2" style="width: 14px; height: 14px;"></i>
+                </button>
+                <button class="btn btn-danger-outline btn-sm btn-delete-hol" data-hol-id="${h.id}" title="Delete">
+                  <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      UI.initIcons();
+      attachItemEvents();
+    }
+
+    function attachItemEvents() {
+      document.querySelectorAll('.btn-edit-hol').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.holId;
+          const h = Storage.getItemById(STORAGE_KEYS.HOLIDAYS, id);
+          if (!h) return;
+
+          document.getElementById('hol-id-input').value = h.id;
+          document.getElementById('hol-name-input').value = h.name;
+          document.getElementById('hol-date-input').value = h.date;
+          document.getElementById('hol-type-select').value = h.type;
+          document.getElementById('hol-modal-title').textContent = 'Edit Holiday';
+          UI.openModal('holiday-modal');
+        });
+      });
+
+      document.querySelectorAll('.btn-delete-hol').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.holId;
+          if (confirm('Delete this company holiday?')) {
+            Storage.deleteItem(STORAGE_KEYS.HOLIDAYS, id);
+            UI.toast('Deleted', 'Holiday removed from calendar.', 'info');
+            renderHolidays();
+          }
+        });
+      });
+    }
+
+    function setupEvents() {
+      document.getElementById('holiday-year-filter').addEventListener('change', renderHolidays);
+
+      document.getElementById('btn-add-holiday').addEventListener('click', () => {
+        document.getElementById('hol-id-input').value = '';
+        document.getElementById('hol-name-input').value = '';
+        document.getElementById('hol-date-input').value = '2026-07-04';
+        document.getElementById('hol-type-select').value = 'Public';
+        document.getElementById('hol-modal-title').textContent = 'Add Holiday';
+        UI.openModal('holiday-modal');
+      });
+
+      document.getElementById('btn-save-holiday').addEventListener('click', () => {
+        const id = document.getElementById('hol-id-input').value;
+        const name = document.getElementById('hol-name-input').value.trim();
+        const date = document.getElementById('hol-date-input').value;
+        const type = document.getElementById('hol-type-select').value;
+
+        if (!name || !date) {
+          alert('Holiday title and date are required.');
+          return;
+        }
+
+        if (id) {
+          Storage.updateItem(STORAGE_KEYS.HOLIDAYS, id, { name, date, type });
+          UI.toast('Updated', `Holiday ${name} updated.`, 'success');
+        } else {
+          const newId = `hol_${Date.now()}`;
+          Storage.addItem(STORAGE_KEYS.HOLIDAYS, { id: newId, name, date, type, isFloating: false });
+          UI.toast('Created', `Holiday ${name} added.`, 'success');
+        }
+
+        UI.closeModal('holiday-modal');
+        renderHolidays();
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Leave Requests | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Team Leave Requests</h1>
+            <div class="page-breadcrumbs">
+              <span>Manager Workspace</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Team Requests &amp; Approval History</span>
+            </div>
+          </div>
+          <a href="leave-approvals.html" class="btn btn-primary"><i data-lucide="check-square"></i> Go to Approvals Queue</a>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="team-req-search" placeholder="Search by employee, ID, leave type...">
+            </div>
+            <div class="filter-group">
+              <select class="filter-select" id="team-req-status">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <span class="text-xs text-muted" id="team-req-count">Loading...</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Employee</th>
+                  <th>Leave Type</th>
+                  <th>Dates</th>
+                  <th>Days</th>
+                  <th>Manager Comment / Reason</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Details</th>
+                </tr>
+              </thead>
+              <tbody id="team-requests-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    let searchQ = '';
+    let statusQ = 'All';
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'team-requests' })) return;
+      renderTeamRequests();
+      document.getElementById('team-req-search').addEventListener('input', (e) => {
+        searchQ = e.target.value;
+        renderTeamRequests();
+      });
+      document.getElementById('team-req-status').addEventListener('change', (e) => {
+        statusQ = e.target.value;
+        renderTeamRequests();
+      });
+    });
+
+    function renderTeamRequests() {
+      const user = Auth.getCurrentUser();
+      const employees = Storage.get(STORAGE_KEYS.EMPLOYEES, []);
+      const requests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+      const teamIds = new Set(employees.filter(e => e.managerId === user.id).map(e => e.id));
+
+      let list = user.role === 'Admin'
+        ? requests
+        : requests.filter(r => r.employeeId !== user.id && (teamIds.has(r.employeeId) || r.approverId === user.id));
+
+      if (statusQ !== 'All') {
+        list = list.filter(r => r.status === statusQ);
+      }
+      if (searchQ.trim()) {
+        const q = searchQ.trim().toLowerCase();
+        list = list.filter(r =>
+          r.id.toLowerCase().includes(q) ||
+          r.employeeName.toLowerCase().includes(q) ||
+          r.leaveTypeName.toLowerCase().includes(q)
+        );
+      }
+
+      document.getElementById('team-req-count').textContent = `${list.length} Request(s)`;
+      const tbody = document.getElementById('team-requests-tbody');
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted" style="padding: 36px;">No team leave requests match the current filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td><strong class="font-mono text-xs">${r.id}</strong></td>
+          <td><strong>${r.employeeName}</strong><div class="text-xs text-muted">${r.departmentName || ''}</div></td>
+          <td>${r.leaveTypeName}</td>
+          <td>${UI.formatDateRange(r.startDate, r.endDate)}</td>
+          <td>${r.days}d</td>
+          <td class="text-xs text-muted">${r.rejectionReason || r.approvalComment || r.reason || '-'}</td>
+          <td>${UI.renderStatusBadge(r.status)}</td>
+          <td style="text-align: right;">
+            <a href="leave-details.html?id=${r.id}" class="btn btn-secondary btn-sm">
+              <i data-lucide="eye" style="width: 14px; height: 14px;"></i> View
+            </a>
+          </td>
+        </tr>
+      `).join('');
+      UI.initIcons();
+    }
+  </script>
+</body>
+</html>

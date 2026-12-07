@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Management | ApexWorkforce Platform</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-header"></header>
+      <main class="page-container">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">Manager Management</h1>
+            <div class="page-breadcrumbs">
+              <span>Organization &amp; People</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">Managers &amp; Team Assignment</span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <a href="employee-form.html" class="btn btn-primary"><i data-lucide="user-plus"></i> Add Manager / Staff</a>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Active Managers</h2>
+              <div class="card-subtitle">Department leads responsible for approving direct reports' leave requests</div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Manager</th>
+                  <th>Department</th>
+                  <th>Job Title</th>
+                  <th>Assigned Team Size</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="managers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Assign Managers to Employees</h2>
+              <div class="card-subtitle">Control which manager reviews each employee's leave applications</div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Role</th>
+                  <th>Assigned Manager</th>
+                  <th style="text-align: right;">Save Assignment</th>
+                </tr>
+              </thead>
+              <tbody id="assign-managers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'managers' })) return;
+      renderManagersPage();
+    });
+
+    function renderManagersPage() {
+      const employees = Storage.get(STORAGE_KEYS.EMPLOYEES, []);
+      const managers = employees.filter(e => e.role === 'Manager');
+      const approvers = employees.filter(e => e.role === 'Manager' || e.role === 'Admin');
+
+      document.getElementById('managers-tbody').innerHTML = managers.map(m => {
+        const teamCount = employees.filter(e => e.managerId === m.id).length;
+        return `
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="user-avatar" style="width: 32px; height: 32px; font-size: 12px;">${m.avatar || 'M'}</div>
+                <div>
+                  <strong class="text-sm">${m.name}</strong>
+                  <div class="text-xs text-muted">${m.id} &bull; ${m.email}</div>
+                </div>
+              </div>
+            </td>
+            <td>${m.departmentName || m.department}</td>
+            <td>${m.jobTitle}</td>
+            <td><span class="badge badge-primary">${teamCount} Direct Report(s)</span></td>
+            <td><span class="badge ${m.status === 'Active' ? 'badge-success' : 'badge-neutral'}">${m.status}</span></td>
+            <td style="text-align: right;">
+              <a href="employee-form.html?id=${m.id}" class="btn btn-secondary btn-sm"><i data-lucide="edit-2" style="width: 14px; height: 14px;"></i> Edit</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('assign-managers-tbody').innerHTML = employees.map(emp => {
+        const options = approvers
+          .filter(a => a.id !== emp.id)
+          .map(a => `<option value="${a.id}" ${emp.managerId === a.id ? 'selected' : ''}>${a.name} (${a.role})</option>`)
+          .join('');
+        return `
+          <tr>
+            <td><strong>${emp.name}</strong> <span class="text-xs text-muted">(${emp.id})</span></td>
+            <td class="text-sm">${emp.departmentName || emp.department}</td>
+            <td><span class="badge badge-neutral">${emp.role}</span></td>
+            <td>
+              <select class="filter-select mgr-assign-select" data-emp-id="${emp.id}">
+                <option value="">Executive / None</option>
+                ${options}
+              </select>
+            </td>
+            <td style="text-align: right;">
+              <button class="btn btn-primary btn-sm btn-save-mgr-assign" data-emp-id="${emp.id}">Assign</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btn-save-mgr-assign').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const empId = btn.dataset.empId;
+          const select = document.querySelector(`.mgr-assign-select[data-emp-id="${empId}"]`);
+          const managerId = select ? select.value : '';
+          const res = ApiClient.requestSync('PATCH', `/api/employees/${encodeURIComponent(empId)}/assign-manager`, {
+            managerId: managerId || null
+          });
+          if (res.ok && res.data && res.data.success) {
+            Storage.refresh();
+            UI.toast('Manager Assigned', res.data.message, 'success');
+            renderManagersPage();
+          } else {
+            UI.toast('Error', (res.data && res.data.message) || 'Failed to assign manager.', 'danger');
+          }
+        });
+      });
+
+      UI.initIcons();
+    }
+  </script>
+</body>
+</html>

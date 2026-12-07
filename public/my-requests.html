@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Leave Requests | ApexWorkforce Platform</title>
+  <meta name="description" content="View, track and cancel your submitted leave requests.">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="app-sidebar"></aside>
+
+    <div class="app-main">
+      <header id="app-header"></header>
+
+      <main class="page-container">
+        
+        <div class="page-header">
+          <div class="page-title-area">
+            <h1 class="page-title">My Leave Requests</h1>
+            <div class="page-breadcrumbs">
+              <span>Leave Management</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+              <span class="font-semibold text-primary">My Requests</span>
+            </div>
+          </div>
+          <a href="apply-leave.html" class="btn btn-primary">
+            <i data-lucide="plus"></i> Apply for Leave
+          </a>
+        </div>
+
+        <div class="card">
+          <!-- Filter Tabs -->
+          <div class="card-header">
+            <div class="filter-group">
+              <button class="btn btn-sm btn-secondary active status-tab-btn" data-status="All">All Requests</button>
+              <button class="btn btn-sm btn-secondary status-tab-btn" data-status="Pending">Pending</button>
+              <button class="btn btn-sm btn-secondary status-tab-btn" data-status="Approved">Approved</button>
+              <button class="btn btn-sm btn-secondary status-tab-btn" data-status="Rejected">Rejected</button>
+              <button class="btn btn-sm btn-secondary status-tab-btn" data-status="Cancelled">Cancelled</button>
+            </div>
+            <span class="text-xs text-muted" id="my-reqs-count">Loading requests...</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Leave Type</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Duration</th>
+                  <th>Applied Date</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="my-requests-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/leave.js"></script>
+  <script>
+    let currentStatus = 'All';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Navigation.init({ activePage: 'my-requests' })) return;
+      renderMyRequests();
+      setupEvents();
+    });
+
+    function renderMyRequests() {
+      const user = Auth.getCurrentUser();
+      const allRequests = Storage.get(STORAGE_KEYS.LEAVE_REQUESTS, []);
+      let userRequests = allRequests.filter(r => r.employeeId === user.id);
+
+      if (currentStatus !== 'All') {
+        userRequests = userRequests.filter(r => r.status.toLowerCase() === currentStatus.toLowerCase());
+      }
+
+      document.getElementById('my-reqs-count').textContent = `Showing ${userRequests.length} requests`;
+
+      const tbody = document.getElementById('my-requests-tbody');
+      if (userRequests.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 48px 16px;">
+              <div class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="file-text"></i></div>
+                <div class="empty-state-title">No ${currentStatus !== 'All' ? currentStatus : ''} requests found</div>
+                <div class="empty-state-desc">You do not have any requests in this state.</div>
+              </div>
+            </td>
+          </tr>
+        `;
+        UI.initIcons();
+        return;
+      }
+
+      tbody.innerHTML = userRequests.map(req => {
+        const canCancel = req.status === 'Pending';
+        return `
+          <tr>
+            <td><strong class="font-mono text-xs">${req.id}</strong></td>
+            <td>
+              <strong class="font-semibold text-sm">${req.leaveTypeName}</strong>
+            </td>
+            <td>${UI.formatDate(req.startDate)}</td>
+            <td>${UI.formatDate(req.endDate)}</td>
+            <td>
+              <span class="font-semibold">${req.days} Day(s)</span>
+              ${req.isHalfDay ? '<span class="badge badge-neutral text-xs" style="margin-left: 4px;">Half Day</span>' : ''}
+            </td>
+            <td><span class="text-xs text-muted">${UI.formatDate(req.appliedDate)}</span></td>
+            <td>${UI.renderStatusBadge(req.status)}</td>
+            <td style="text-align: right;">
+              <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <a href="leave-details.html?id=${req.id}" class="btn btn-secondary btn-sm" title="View Details">
+                  <i data-lucide="eye" style="width: 14px; height: 14px;"></i> View
+                </a>
+                ${canCancel ? `
+                  <button class="btn btn-danger-outline btn-sm btn-cancel-req" data-req-id="${req.id}" title="Cancel Request">
+                    <i data-lucide="x" style="width: 14px; height: 14px;"></i> Cancel
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      UI.initIcons();
+      attachCancelEvents();
+    }
+
+    function setupEvents() {
+      document.querySelectorAll('.status-tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.status-tab-btn').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          currentStatus = e.target.dataset.status;
+          renderMyRequests();
+        });
+      });
+    }
+
+    function attachCancelEvents() {
+      document.querySelectorAll('.btn-cancel-req').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const reqId = btn.dataset.reqId;
+          if (confirm(`Cancel leave request ${reqId}? This will remove it from the approval queue.`)) {
+            const user = Auth.getCurrentUser();
+            const res = Leave.cancelRequest(reqId, user.id);
+            if (res.success) {
+              UI.toast('Cancelled', res.message, 'success');
+              renderMyRequests();
+            } else {
+              UI.toast('Error', res.message, 'danger');
+            }
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
