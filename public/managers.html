@@ -150,15 +150,25 @@
           const empId = btn.dataset.empId;
           const select = document.querySelector(`.mgr-assign-select[data-emp-id="${empId}"]`);
           const managerId = select ? select.value : '';
-          const res = ApiClient.requestSync('PATCH', `/api/employees/${encodeURIComponent(empId)}/assign-manager`, {
-            managerId: managerId || null
-          });
-          if (res.ok && res.data && res.data.success) {
-            Storage.refresh();
-            UI.toast('Manager Assigned', res.data.message, 'success');
-            renderManagersPage();
+          if (Storage._backendOnline) {
+            const res = ApiClient.requestSync('PATCH', `/api/employees/${encodeURIComponent(empId)}/assign-manager`, {
+              managerId: managerId || null
+            });
+            if (res.ok && res.data && res.data.success) {
+              Storage.refresh();
+              UI.toast('Manager Assigned', res.data.message, 'success');
+              renderManagersPage();
+            } else {
+              UI.toast('Error', (res.data && res.data.message) || 'Failed to assign manager.', 'danger');
+            }
           } else {
-            UI.toast('Error', (res.data && res.data.message) || 'Failed to assign manager.', 'danger');
+            const mgr = Storage.getItemById(STORAGE_KEYS.EMPLOYEES, managerId);
+            Storage.updateItem(STORAGE_KEYS.EMPLOYEES, empId, {
+              managerId: managerId || null,
+              managerName: mgr ? mgr.name : 'Executive Level'
+            });
+            UI.toast('Manager Assigned', 'Manager assignment updated.', 'success');
+            renderManagersPage();
           }
         });
       });

@@ -119,12 +119,17 @@
           requireAttachmentForSickLeaveDays: parseInt(document.getElementById('pol-sick-doc-days').value, 10) || 3,
           maxConsecutiveLeaveDays: parseInt(document.getElementById('pol-max-consecutive').value, 10) || 30
         };
-        const res = ApiClient.requestSync('PUT', '/api/policies', updated);
-        if (res.ok) {
-          Storage.refresh();
-          UI.toast('Policies Saved', 'Company leave policies have been updated.', 'success');
+        if (Storage._backendOnline) {
+          const res = ApiClient.requestSync('PUT', '/api/policies', updated);
+          if (res.ok) {
+            Storage.refresh();
+            UI.toast('Policies Saved', 'Company leave policies have been updated.', 'success');
+          } else {
+            UI.toast('Error', (res.data && res.data.message) || 'Failed to update policies.', 'danger');
+          }
         } else {
-          UI.toast('Error', (res.data && res.data.message) || 'Failed to update policies.', 'danger');
+          Storage.set(STORAGE_KEYS.POLICIES, updated);
+          UI.toast('Policies Saved', 'Company leave policies have been updated.', 'success');
         }
       });
     });

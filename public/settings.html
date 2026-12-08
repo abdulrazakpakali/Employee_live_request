@@ -103,17 +103,24 @@
 
         document.getElementById('org-settings-form').addEventListener('submit', (e) => {
           e.preventDefault();
-          const res = ApiClient.requestSync('PUT', '/api/settings', {
+          const payload = {
             companyName: document.getElementById('set-company-name').value.trim(),
             fiscalYearStart: document.getElementById('set-fiscal-start').value,
             dailyWorkHours: parseInt(document.getElementById('set-work-hours').value, 10) || 8,
             emailNotifications: document.getElementById('set-email-notif').checked
-          });
-          if (res.ok) {
-            Storage.refresh();
-            UI.toast('Saved', 'Organization settings updated.', 'success');
+          };
+          if (Storage._backendOnline) {
+            const res = ApiClient.requestSync('PUT', '/api/settings', payload);
+            if (res.ok) {
+              Storage.refresh();
+              UI.toast('Saved', 'Organization settings updated.', 'success');
+            } else {
+              UI.toast('Error', (res.data && res.data.message) || 'Failed to save settings.', 'danger');
+            }
           } else {
-            UI.toast('Error', (res.data && res.data.message) || 'Failed to save settings.', 'danger');
+            const current = Storage.get(STORAGE_KEYS.SETTINGS, {});
+            Storage.set(STORAGE_KEYS.SETTINGS, { ...current, ...payload });
+            UI.toast('Saved', 'Organization settings updated.', 'success');
           }
         });
       }

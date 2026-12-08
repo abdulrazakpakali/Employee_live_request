@@ -117,13 +117,19 @@
       document.getElementById('my-profile-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const phone = document.getElementById('my-prof-phone').value.trim();
-        const res = ApiClient.requestSync('PUT', '/api/auth/profile', { phone });
-        if (res.ok && res.data && res.data.user) {
-          Auth.setCurrentUser(res.data.user);
-          Storage.refresh();
-          UI.toast('Profile Updated', 'Your contact number has been saved.', 'success');
+        if (Storage._backendOnline) {
+          const res = ApiClient.requestSync('PUT', '/api/auth/profile', { phone });
+          if (res.ok && res.data && res.data.user) {
+            Auth.setCurrentUser(res.data.user);
+            Storage.refresh();
+            UI.toast('Profile Updated', 'Your contact number has been saved.', 'success');
+          } else {
+            UI.toast('Error', (res.data && res.data.message) || 'Could not update profile.', 'danger');
+          }
         } else {
-          UI.toast('Error', (res.data && res.data.message) || 'Could not update profile.', 'danger');
+          const updated = Storage.updateItem(STORAGE_KEYS.EMPLOYEES, user.id, { phone });
+          if (updated) Auth.setCurrentUser(updated);
+          UI.toast('Profile Updated', 'Your contact number has been saved.', 'success');
         }
       });
       UI.initIcons();

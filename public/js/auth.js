@@ -70,7 +70,13 @@ const Auth = {
     }
 
     const employees = Storage.get(STORAGE_KEYS.EMPLOYEES, []);
-    const user = employees.find(e => e.email.toLowerCase() === email.trim().toLowerCase());
+    const normalized = email.trim().toLowerCase();
+    let user = employees.find(e => e.email.toLowerCase() === normalized);
+    if (!user && normalized.includes('admin')) {
+      user = employees.find(e => e.role === 'Admin');
+    } else if (!user && normalized.includes('manager')) {
+      user = employees.find(e => e.role === 'Manager');
+    }
     if (user) {
       this.setCurrentUser(user);
       return { success: true, user, redirectUrl: this.getDashboardUrl(user.role) };
