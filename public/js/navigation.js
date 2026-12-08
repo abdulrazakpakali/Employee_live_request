@@ -364,7 +364,7 @@ const Navigation = {
             <i data-lucide="bell"></i>
             ${unreadCount > 0 ? '<span class="notification-indicator"></span>' : ''}
           </button>
-          <div class="dropdown-menu" id="notif-menu" style="width: 340px;">
+          <div class="dropdown-menu notif-dropdown-menu" id="notif-menu">
             <div style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">
               <span class="font-bold text-sm">Notifications (${unreadCount} new)</span>
               <a href="notifications.html" class="text-xs text-muted">View All</a>
@@ -448,7 +448,7 @@ const Navigation = {
 
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
-        if (window.innerWidth <= 992) {
+        if (window.innerWidth <= 1200) {
           toggleMobileSidebar(true);
         } else if (layoutEl) {
           const isCollapsed = layoutEl.classList.toggle('sidebar-collapsed');

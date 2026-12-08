@@ -46,7 +46,7 @@ const DepartmentManager = {
           <div class="card-body">
             <p class="text-sm text-muted" style="margin-bottom: 16px;">${dept.description || 'Department operations.'}</p>
 
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; background: var(--color-surface-hover); padding: 14px; border-radius: var(--radius-md); margin-bottom: 16px;">
+            <div class="dept-metrics-grid">
               <div>
                 <span class="text-xs text-muted">Total Staff</span>
                 <div class="font-bold text-lg">${deptEmployees.length}</div>

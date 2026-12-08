@@ -1,30 +1,87 @@
-/* Responsive Styles */
+/* ==========================================================================
+   Responsive Breakpoints (5 Tiers: XS, SM, MD, LG, XL)
+   XS: 240px - 360px  (Very small phones: compact layouts, minimal spacing)
+   SM: 361px - 540px  (Small phones: single column, larger touch targets)
+   MD: 541px - 820px  (Tablets & landscape phones: 2-column grids, medium spacing)
+   LG: 821px - 1200px (Laptops: hamburger menu starts at 1200px)
+   XL: 1201px+        (Desktops: full desktop layout)
+   ========================================================================== */
 
-@media (max-width: 1200px) {
-  .leave-balance-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .dashboard-main-row {
-    grid-template-columns: 1fr;
-  }
+/* Desktop grid helpers (XL: 1201px+) */
+.stat-cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-@media (max-width: 992px) {
-  :root {
-    --sidebar-width: 240px;
-  }
+.stat-cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 
+.stat-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.demo-role-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+  text-align: left;
+}
+
+.dept-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  background: var(--color-surface-hover);
+  padding: 14px;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+.detail-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.notif-dropdown-menu {
+  width: min(340px, calc(100vw - 16px));
+}
+
+/* Global overflow safety across all resolutions */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-layout,
+.app-main,
+.page-container,
+.card {
+  min-width: 0;
+}
+
+.dropdown-menu {
+  width: min(320px, calc(100vw - 16px));
+}
+
+/* --------------------------------------------------------------------------
+   LG Breakpoint: 821px - 1200px (Laptops — Hamburger menu starts at 1200px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1200px) {
   .app-sidebar {
     transform: translateX(-100%);
+    width: var(--sidebar-width);
   }
 
   .app-sidebar.show {
     transform: translateX(0);
+    box-shadow: var(--shadow-xl);
   }
 
   .app-main {
-    margin-left: 0;
+    margin-left: 0 !important;
   }
 
   .sidebar-toggle-btn {
@@ -35,59 +92,394 @@
     display: inline-flex;
   }
 
-  .page-container {
-    padding: 20px;
+  .leave-balance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .form-row, .form-row-3 {
+  .stat-summary-grid,
+  .stat-cols-6,
+  .stat-cols-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-main-row {
     grid-template-columns: 1fr;
-    gap: 14px;
+  }
+
+  .page-container {
+    padding: 22px;
   }
 }
 
-@media (max-width: 768px) {
+/* --------------------------------------------------------------------------
+   MD Breakpoint: 541px - 820px (Tablets & Landscape Phones — 2-col grids)
+   -------------------------------------------------------------------------- */
+@media (max-width: 820px) {
   .app-header {
     padding: 0 16px;
+    height: 64px;
+    gap: 10px;
   }
 
   .header-left {
-    max-width: 260px;
+    max-width: none;
+    flex: 0 1 auto;
   }
 
   .header-search {
-    display: none; /* Hide search input on very small screens or make expandable */
+    display: none;
   }
 
   .user-info {
-    display: none; /* Only avatar on mobile */
+    display: none;
   }
 
-  .leave-balance-grid {
-    grid-template-columns: 1fr;
+  .page-container {
+    padding: 16px;
+  }
+
+  .stat-summary-grid,
+  .stat-cols-6,
+  .stat-cols-5,
+  .stat-cols-3,
+  .leave-balance-grid,
+  .dept-metrics-grid,
+  .demo-role-cards-grid,
+  .detail-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .form-row,
+  .form-row-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 
   .card-header {
-    flex-direction: column;
-    align-items: flex-start;
+    padding: 16px 18px;
+  }
+
+  .card-body {
+    padding: 18px;
   }
 
   .table-toolbar {
     flex-direction: column;
     align-items: stretch;
+    padding: 14px 18px;
   }
 
   .filter-group {
     width: 100%;
-    flex-direction: column;
-    align-items: stretch;
   }
 
-  .search-box, .filter-select, .date-range-filter {
+  .search-box {
+    min-width: 0;
     width: 100%;
+  }
+
+  .filter-select,
+  .date-range-filter {
+    flex: 1 1 160px;
   }
 
   .pagination-wrapper {
     flex-direction: column;
     align-items: center;
+  }
+
+  .cal-day {
+    min-height: 82px;
+    padding: 6px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SM Breakpoint: 361px - 540px (Small Phones — Single col, larger touch targets)
+   -------------------------------------------------------------------------- */
+@media (max-width: 540px) {
+  .app-header {
+    padding: 0 12px;
+    height: 60px;
+    gap: 8px;
+  }
+
+  .header-right {
+    gap: 8px;
+  }
+
+  .role-switch-label {
+    display: none;
+  }
+
+  .role-select {
+    max-width: 120px;
+    font-size: 12px;
+  }
+
+  .page-container {
+    padding: 14px 12px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .page-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .page-actions > .btn,
+  .page-actions > select,
+  .page-actions > div {
+    width: 100%;
+  }
+
+  /* Strict single-column grids */
+  .stat-summary-grid,
+  .stat-cols-6,
+  .stat-cols-5,
+  .stat-cols-3,
+  .leave-balance-grid,
+  .dept-metrics-grid,
+  .demo-role-cards-grid,
+  .detail-grid-2,
+  .form-row,
+  .form-row-3,
+  .radio-options-grid,
+  .tracker-stats-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Larger touch targets for small phones */
+  .btn,
+  .form-control,
+  .filter-select,
+  .nav-link {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+
+  .page-btn {
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-box,
+  .filter-select,
+  .date-range-filter {
+    width: 100%;
+  }
+
+  .card-header,
+  .card-body,
+  .card-footer {
+    padding: 14px 16px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 11px 10px;
+    font-size: 12px;
+  }
+
+  .calendar-card {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .calendar-header-row,
+  .calendar-days-grid {
+    min-width: 460px;
+  }
+
+  .cal-day {
+    min-height: 70px;
+    padding: 5px;
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 16px;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+
+  .modal-footer .btn {
+    flex: 1 1 120px;
+  }
+
+  .login-demo-email {
+    display: none;
+  }
+
+  .landing-card,
+  .login-card-body {
+    padding: 20px !important;
+  }
+
+  #notif-menu {
+    right: -42px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   XS Breakpoint: 240px - 360px (Very Small Phones — Compact, minimal spacing)
+   -------------------------------------------------------------------------- */
+@media (max-width: 360px) {
+  html {
+    font-size: 13.5px;
+  }
+
+  .app-sidebar {
+    width: min(240px, 86vw);
+  }
+
+  .app-header {
+    height: 54px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .header-left {
+    gap: 6px;
+  }
+
+  .header-right {
+    gap: 4px;
+  }
+
+  .sidebar-toggle-btn,
+  .header-action-btn {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 4px;
+  }
+
+  .user-profile-btn {
+    padding: 2px;
+    gap: 4px;
+  }
+
+  .user-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .role-switch-container {
+    padding: 2px 5px;
+  }
+
+  .role-select {
+    max-width: 78px;
+    font-size: 11px;
+  }
+
+  .page-container {
+    padding: 10px 8px;
+  }
+
+  .page-title {
+    font-size: 18px;
+  }
+
+  .page-breadcrumbs {
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+
+  .stat-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .stat-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+  }
+
+  .leave-balance-card {
+    padding: 14px;
+  }
+
+  .balance-card-days {
+    font-size: 22px;
+  }
+
+  .card-header,
+  .card-body,
+  .card-footer,
+  .table-toolbar,
+  .pagination-wrapper {
+    padding: 12px 10px;
+  }
+
+  .btn {
+    padding: 8px 10px;
+    font-size: 12px;
+    min-height: 38px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .btn-sm {
+    min-height: 34px;
+    padding: 6px 8px;
+  }
+
+  .circle-progress-wrapper,
+  .circle-svg {
+    width: 140px;
+    height: 140px;
+  }
+
+  .landing-card,
+  .login-card-body,
+  .login-card-banner {
+    padding: 16px 12px !important;
+  }
+
+  #toast-container {
+    right: 8px;
+    bottom: 8px;
+    width: calc(100% - 16px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Landscape / Low-Height Viewports (e.g., 640x360, 1024x600, 240x320)
+   -------------------------------------------------------------------------- */
+@media (max-height: 500px) {
+  .app-header,
+  .sidebar-header {
+    height: 52px;
+  }
+
+  .modal-dialog {
+    max-height: 94vh;
   }
 }

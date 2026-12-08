@@ -250,8 +250,8 @@
   justify-content: center;
 }
 
-/* Desktop Collapsible Sidebar */
-@media (min-width: 993px) {
+/* Desktop Collapsible Sidebar (XL: 1201px+) */
+@media (min-width: 1201px) {
   .app-layout.sidebar-collapsed .app-sidebar {
     width: 76px;
   }

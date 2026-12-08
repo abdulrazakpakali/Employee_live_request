@@ -210,7 +210,7 @@ const Approvals = {
           </div>
 
           <div style="background: var(--color-bg); padding: 14px; border-radius: var(--radius-md); margin-bottom: 16px;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="detail-grid-2">
               <div>
                 <span class="text-xs text-muted">Leave Type:</span>
                 <div class="font-semibold text-sm">${req.leaveTypeName}</div>

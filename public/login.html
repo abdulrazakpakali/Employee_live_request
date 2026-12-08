@@ -16,7 +16,7 @@
   <div style="max-width: 460px; width: 100%; background: #ffffff; border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); border: 1px solid var(--color-border); overflow: hidden;">
     
     <!-- Header Banner -->
-    <div style="background: linear-gradient(135deg, var(--color-primary), var(--color-dark-blue)); padding: 32px 32px 24px; text-align: center; color: #ffffff;">
+    <div class="login-card-banner" style="background: linear-gradient(135deg, var(--color-primary), var(--color-dark-blue)); padding: 32px 32px 24px; text-align: center; color: #ffffff;">
       <div style="width: 52px; height: 52px; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px); border-radius: var(--radius-lg); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
         <i data-lucide="layers" style="width: 28px; height: 28px; color: #ffffff;"></i>
       </div>
@@ -25,7 +25,7 @@
     </div>
 
     <!-- Body / Form -->
-    <div style="padding: 32px;">
+    <div class="login-card-body" style="padding: 32px;">
       
       <div style="margin-bottom: 24px;">
         <h2 style="font-size: 18px; font-weight: 700; color: var(--color-text);">Sign In</h2>
@@ -69,19 +69,19 @@
           <button type="button" class="btn btn-secondary btn-sm" onclick="selectDemoAccount('sarah.jenkins@company.com', 'Employee')" style="justify-content: flex-start; padding: 8px 12px;">
             <span class="badge badge-primary text-xs" style="width: 70px; justify-content: center;">Employee</span>
             <span class="text-xs font-semibold" style="margin-left: 8px;">Sarah Jenkins</span>
-            <span class="text-xs text-muted" style="margin-left: auto;">(sarah.jenkins@company.com)</span>
+            <span class="text-xs text-muted login-demo-email" style="margin-left: auto;">(sarah.jenkins@company.com)</span>
           </button>
 
           <button type="button" class="btn btn-secondary btn-sm" onclick="selectDemoAccount('michael.chen@company.com', 'Manager')" style="justify-content: flex-start; padding: 8px 12px;">
             <span class="badge badge-warning text-xs" style="width: 70px; justify-content: center;">Manager</span>
             <span class="text-xs font-semibold" style="margin-left: 8px;">Michael Chen</span>
-            <span class="text-xs text-muted" style="margin-left: auto;">(michael.chen@company.com)</span>
+            <span class="text-xs text-muted login-demo-email" style="margin-left: auto;">(michael.chen@company.com)</span>
           </button>
 
           <button type="button" class="btn btn-secondary btn-sm" onclick="selectDemoAccount('david.miller@company.com', 'Admin')" style="justify-content: flex-start; padding: 8px 12px;">
             <span class="badge badge-success text-xs" style="width: 70px; justify-content: center;">Admin</span>
             <span class="text-xs font-semibold" style="margin-left: 8px;">David Miller</span>
-            <span class="text-xs text-muted" style="margin-left: auto;">(david.miller@company.com)</span>
+            <span class="text-xs text-muted login-demo-email" style="margin-left: auto;">(david.miller@company.com)</span>
           </button>
         </div>
       </div>
